@@ -1,0 +1,125 @@
+{
+  "stage": "003",
+  "title": "Database Foundation + Subject Management",
+  "status": "verified",
+  "technologyVersions": {
+    "python": "3.14.7",
+    "fastapi": "0.168.3",
+    "uvicorn": "0.58.0",
+    "sqlalchemy": "2.1.10",
+    "pydantic": "2.14.4",
+    "pydanticSettings": "2.16.4",
+    "pytest": "9.2.0",
+    "httpx": "0.29.0",
+    "react": "^19.3.1",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5",
+    "reactRouter": "^8.5.5"
+  },
+  "databaseConfiguration": {
+    "engine": "SQLite",
+    "orm": "SQLAlchemy 2.0 DeclarativeBase",
+    "defaultUrl": "sqlite:///./data/studyspace.db",
+    "envVar": "DATABASE_URL",
+    "gitignored": true,
+    "sqliteForeignKeysPragma": true,
+    "postgresMigrationReady": true
+  },
+  "subjectModel": {
+    "table": "subjects",
+    "fields": {
+      "id": "String(36) UUID v4 primary key",
+      "name": "String(200) NOT NULL, indexed, NOT unique",
+      "description": "Text NULL",
+      "created_at": "DateTime(timezone=True) NOT NULL",
+      "updated_at": "DateTime(timezone=True) NOT NULL"
+    }
+  },
+  "apiEndpoints": [
+    { "method": "POST", "path": "/api/subjects", "status": 201 },
+    { "method": "GET", "path": "/api/subjects", "status": 200, "pagination": "offset=0, limit=50 (max 100)" },
+    { "method": "GET", "path": "/api/subjects/{subject_id}", "status": "200 or 404" },
+    { "method": "PATCH", "path": "/api/subjects/{subject_id}", "status": "200 or 404" },
+    { "method": "DELETE", "path": "/api/subjects/{subject_id}", "status": "204 or 404" }
+  ],
+  "filesCreated": [
+    "backend/app/database.py",
+    "backend/app/models/__init__.py",
+    "backend/app/models/subject.py",
+    "backend/app/services/__init__.py",
+    "backend/app/services/subject_service.py",
+    "backend/app/routers/subjects.py",
+    "backend/tests/test_subjects.py",
+    "frontend/src/api/subjects.ts",
+    "frontend/src/pages/SubjectsPage.tsx",
+    "frontend/src/pages/SubjectDetailPage.tsx",
+    "reports/stage-003.json",
+    "reports/screenshots/stage-003-subjects-empty.png",
+    "reports/screenshots/stage-003-subjects-list.png",
+    "reports/screenshots/stage-003-subjects-error.png",
+    "reports/screenshots/stage-003-subject-detail.png"
+  ],
+  "filesModified": [
+    ".gitignore",
+    ".env.example",
+    "backend/requirements.txt",
+    "backend/app/config.py",
+    "backend/app/schemas.py",
+    "backend/app/main.py",
+    "frontend/src/App.tsx",
+    "frontend/src/components/AppLayout.tsx",
+    "frontend/src/index.css",
+    "docs/decisions.md",
+    "docs/architecture.md",
+    "docs/flow.md"
+  ],
+  "actualExecutionFlow": [
+    "FastAPI lifespan calls create_db_and_tables() on startup",
+    "get_db() injects one SQLAlchemy Session per request with rollback and close",
+    "routers/subjects.py validates inputs via Pydantic schemas and delegates DB work to subject_service.py",
+    "SubjectsPage and SubjectDetailPage call typed fetch helpers in src/api/subjects.ts"
+  ],
+  "testResults": {
+    "pytest": {
+      "command": "backend\\.venv\\Scripts\\python.exe -m pytest -v",
+      "passed": 4,
+      "failed": 0,
+      "warnings": 1,
+      "tests": [
+        "test_health_endpoint",
+        "test_subject_crud_and_persistence",
+        "test_subject_validation_and_missing",
+        "test_cors_headers_and_preflight"
+      ]
+    },
+    "frontendBuild": { "command": "npm.cmd run build", "status": "passed", "duration": "602ms" },
+    "frontendLint": { "command": "npm.cmd run lint", "status": "passed", "warnings": 0, "errors": 0 }
+  },
+  "playwrightScenarios": [
+    { "name": "Empty /subjects page", "status": "passed" },
+    { "name": "Create subject ('Linear Algebra')", "status": "passed" },
+    { "name": "Refresh persistence check", "status": "passed" },
+    { "name": "Backend stopped error state + Retry", "status": "passed" },
+    { "name": "Backend restart persistence & recovery", "status": "passed" },
+    { "name": "View detail page", "status": "passed" },
+    { "name": "Edit subject + refresh persistence", "status": "passed" },
+    { "name": "Delete subject with confirmation -> Subjects (0)", "status": "passed" }
+  ],
+  "screenshots": [
+    "reports/screenshots/stage-003-subjects-empty.png",
+    "reports/screenshots/stage-003-subjects-list.png",
+    "reports/screenshots/stage-003-subjects-error.png",
+    "reports/screenshots/stage-003-subject-detail.png"
+  ],
+  "significantDecisions": [
+    "ADR-009: SQLite + SQLAlchemy 2.0 ORM for zero-setup dev and PostgreSQL portability",
+    "ADR-010: Per-request get_db() session dependency and separate subject_service.py layer",
+    "ADR-011: Non-unique UUID-keyed subjects table for future multi-student and relational expansion"
+  ],
+  "knownIssues": [
+    "StarletteDeprecationWarning during pytest when using httpx with starlette.testclient.",
+    "Sidebar subtitle and topbar pill still display 'Stage 001' labels.",
+    "Git repository remains uncommitted by design until ~4-5 completed stages."
+  ],
+  "recommendedNextStage": "Stage 004: Add syllabus/unit/topic relational models linked to subjects.id and basic CRUD endpoints, or document upload foundation."
+}

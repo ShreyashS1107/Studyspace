@@ -1,0 +1,218 @@
+{
+  "stage": "004",
+  "title": "Subject Workspace + Syllabus Structure",
+  "status": "verified",
+  "technologyVersions": {
+    "python": "3.14.7",
+    "fastapi": "0.168.3",
+    "uvicorn": "0.58.0",
+    "sqlalchemy": "2.1.10",
+    "pydantic": "2.14.4",
+    "pytest": "9.2.0",
+    "httpx": "0.29.0",
+    "react": "^19.3.1",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5",
+    "reactRouter": "^8.5.5"
+  },
+  "databaseModelsAndRelationships": {
+    "Subject": "subjects table (1 -> many Unit, cascade='all, delete-orphan', passive_deletes=True)",
+    "Unit": "units table (id UUID, subject_id FK -> subjects.id ON DELETE CASCADE, title, description, position >= 0, created_at, updated_at; 1 -> many Topic, cascade='all, delete-orphan', passive_deletes=True)",
+    "Topic": "topics table (id UUID, unit_id FK -> units.id ON DELETE CASCADE, title, description, position >= 0, created_at, updated_at)"
+  },
+  "apiEndpoints": [
+    {
+      "method": "POST",
+      "path": "/api/subjects/{subject_id}/units",
+      "status": "201, 404, 422"
+    },
+    {
+      "method": "GET",
+      "path": "/api/subjects/{subject_id}/units",
+      "status": "200, 404"
+    },
+    {
+      "method": "GET",
+      "path": "/api/subjects/{subject_id}/units/{unit_id}",
+      "status": "200, 404"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/subjects/{subject_id}/units/{unit_id}",
+      "status": "200, 404, 422"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/subjects/{subject_id}/units/{unit_id}",
+      "status": "204, 404"
+    },
+    {
+      "method": "POST",
+      "path": "/api/subjects/{subject_id}/units/{unit_id}/topics",
+      "status": "201, 404, 422"
+    },
+    {
+      "method": "GET",
+      "path": "/api/subjects/{subject_id}/units/{unit_id}/topics",
+      "status": "200, 404"
+    },
+    {
+      "method": "GET",
+      "path": "/api/subjects/{subject_id}/units/{unit_id}/topics/{topic_id}",
+      "status": "200, 404"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/subjects/{subject_id}/units/{unit_id}/topics/{topic_id}",
+      "status": "200, 404, 422"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/subjects/{subject_id}/units/{unit_id}/topics/{topic_id}",
+      "status": "204, 404"
+    }
+  ],
+  "filesCreated": [
+    "backend/app/models/unit.py",
+    "backend/app/models/topic.py",
+    "backend/app/services/syllabus_service.py",
+    "backend/app/routers/syllabus.py",
+    "backend/tests/test_syllabus.py",
+    "frontend/src/api/syllabus.ts",
+    "frontend/src/components/SyllabusSection.tsx",
+    "reports/stage-004.json",
+    "reports/screenshots/stage-004-workspace-empty.png",
+    "reports/screenshots/stage-004-workspace-syllabus.png",
+    "reports/screenshots/stage-004-unit-collapsed.png",
+    "reports/screenshots/stage-004-workspace-error.png"
+  ],
+  "filesModified": [
+    "backend/app/models/subject.py",
+    "backend/app/models/__init__.py",
+    "backend/app/schemas.py",
+    "backend/app/main.py",
+    "frontend/src/pages/SubjectDetailPage.tsx",
+    "frontend/src/index.css",
+    "docs/decisions.md",
+    "docs/architecture.md",
+    "docs/flow.md"
+  ],
+  "actualExecutionFlow": [
+    "SubjectDetailPage fetches GET /api/subjects/{subjectId} and renders SyllabusSection once loaded",
+    "SyllabusSection fetches GET /api/subjects/{subjectId}/units and then GET .../topics for each unit via Promise.all",
+    "Mutations (create/edit/delete unit or topic) call typed helpers in src/api/syllabus.ts, which hit routers/syllabus.py -> syllabus_service.py -> SQLite",
+    "Router enforces parent ownership scoping (_require_subject, _require_unit, _require_topic) and returns 404 for missing or unrelated resources",
+    "UI updates only after API confirms success; empty, loading, error, and Retry states are handled"
+  ],
+  "backendTestResults": {
+    "pytest": {
+      "command": "backend\\.venv\\Scripts\\python.exe -m pytest -v",
+      "passed": 7,
+      "failed": 0,
+      "warnings": 1,
+      "tests": [
+        "test_health_endpoint",
+        "test_subject_crud_and_persistence",
+        "test_subject_validation_and_missing",
+        "test_cors_headers_and_preflight",
+        "test_units_and_topics_crud_ordering_and_persistence",
+        "test_relationship_isolation_and_cascade_subject_delete",
+        "test_validation_and_missing_resources"
+      ]
+    },
+    "liveApiSmokeTest": {
+      "target": "http://127.0.0.1:8000",
+      "status": "passed"
+    },
+    "sqliteOrphanCheckAfterCascadeDelete": {
+      "subjects": 0,
+      "units": 0,
+      "topics": 0
+    }
+  },
+  "frontendResults": {
+    "build": {
+      "command": "npm.cmd run build",
+      "status": "passed",
+      "duration": "525ms"
+    },
+    "lint": {
+      "command": "npm.cmd run lint",
+      "status": "passed",
+      "warnings": 0,
+      "errors": 0
+    }
+  },
+  "playwrightVerification": {
+    "executed": true,
+    "status": "passed",
+    "frontendUrl": "http://localhost:5173/subjects",
+    "backendUrl": "http://127.0.0.1:8000",
+    "scenarios": [
+      {
+        "name": "Open /subjects empty state",
+        "status": "passed"
+      },
+      {
+        "name": "Create subject 'Operating Systems'",
+        "status": "passed"
+      },
+      {
+        "name": "Open workspace with empty syllabus",
+        "status": "passed"
+      },
+      {
+        "name": "Add multiple units ('Processes & Threads', 'Memory Management')",
+        "status": "passed"
+      },
+      {
+        "name": "Add topics across units ('CPU Scheduling', 'Deadlocks', 'Virtual Memory')",
+        "status": "passed"
+      },
+      {
+        "name": "Collapse and expand Unit 1",
+        "status": "passed"
+      },
+      {
+        "name": "Edit unit title ('Virtual Memory & Paging') and topic title ('CPU Scheduling Algorithms')",
+        "status": "passed"
+      },
+      {
+        "name": "Refresh browser and verify persistence",
+        "status": "passed"
+      },
+      {
+        "name": "Delete topic 'Deadlocks' with confirmation",
+        "status": "passed"
+      },
+      {
+        "name": "Delete unit 'Virtual Memory & Paging' with confirmation",
+        "status": "passed"
+      },
+      {
+        "name": "Stop backend -> error state + Retry -> restart backend -> recovery & persistence",
+        "status": "passed"
+      },
+      {
+        "name": "Delete subject 'Operating Systems' -> Subjects (0) and 0 orphaned rows in SQLite",
+        "status": "passed"
+      }
+    ]
+  },
+  "screenshots": [
+    "reports/screenshots/stage-004-workspace-empty.png",
+    "reports/screenshots/stage-004-workspace-syllabus.png",
+    "reports/screenshots/stage-004-unit-collapsed.png",
+    "reports/screenshots/stage-004-workspace-error.png"
+  ],
+  "significantDecisions": [
+    "ADR-012: Subject -> Unit -> Topic normalized hierarchy with ON DELETE CASCADE and cascade='all, delete-orphan'",
+    "ADR-013: Explicit integer position ordering with auto-increment and subject/unit-scoped routes returning 404 on cross-resource access"
+  ],
+  "knownIssues": [
+    "StarletteDeprecationWarning during pytest when using httpx with starlette.testclient.",
+    "Sidebar subtitle and topbar pill still display 'Stage 001' labels.",
+    "Git repository remains uncommitted by design (ready for the planned first grouped commit)."
+  ],
+  "suggestedNextStage": "Create the first grouped Git commit covering Stages 001-004, then start Stage 005 (Document Upload & Metadata linked to Subject/Unit/Topic)."
+}

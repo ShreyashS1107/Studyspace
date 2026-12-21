@@ -1,0 +1,139 @@
+{
+  "stage": "001",
+  "title": "Project Foundation",
+  "status": "verified",
+  "appName": "StudySpace",
+  "workspaceInspection": {
+    "initialDirectoryState": "empty",
+    "runtimes": {
+      "node": "v26.7.0",
+      "npm": "12.0.2 (invoked via npm.cmd due to PowerShell execution policy blocking npm.ps1)",
+      "npx": "12.0.2 (npx.cmd)",
+      "pnpm": "not installed",
+      "python": "3.14.7",
+      "pip": "26.2.1",
+      "git": "2.52.0.windows.1"
+    }
+  },
+  "technologyStack": {
+    "frontend": {
+      "framework": "React ^19.3.1",
+      "language": "TypeScript ~7.1.2",
+      "buildTool": "Vite ^8.4.5",
+      "routing": "react-router ^8.5.5 (declarative mode)",
+      "styling": "Plain CSS with custom properties",
+      "linter": "oxlint ^1.98.0"
+    },
+    "plannedBackend": {
+      "status": "not implemented in Stage 001",
+      "direction": "Python + FastAPI (separate backend/ directory planned for future stage)"
+    }
+  },
+  "implementedFunctionality": [
+    "Responsive StudySpace application shell with persistent sidebar navigation and top bar",
+    "Dashboard home page with overview message and links to 6 placeholder modules",
+    "Placeholder navigation routes for: My Subjects (/subjects), Study Assistant (/study-assistant), Visual Learning (/visual-learning), Assignment & Research (/assignment-research), Exam Mode (/exam-mode), Academic Planner (/academic-planner)",
+    "Fallback wildcard route redirecting unknown paths to /",
+    "Mobile navigation header with toggleable sidebar drawer and backdrop (<= 768px)"
+  ],
+  "filesCreated": [
+    "frontend/ (scaffolded via create-vite@9.4.2 react-ts template)",
+    "frontend/src/config/navigation.ts",
+    "frontend/src/components/AppLayout.tsx",
+    "frontend/src/pages/DashboardPage.tsx",
+    "frontend/src/pages/PlaceholderPage.tsx",
+    "docs/decisions.md",
+    "docs/architecture.md",
+    "docs/flow.md",
+    "reports/stage-001.json",
+    "reports/screenshots/stage-001-dashboard-desktop.png",
+    "reports/screenshots/stage-001-subjects-desktop.png",
+    "reports/screenshots/stage-001-dashboard-mobile.png",
+    "reports/screenshots/stage-001-mobile-menu.png"
+  ],
+  "filesModified": [
+    "frontend/index.html",
+    "frontend/package.json",
+    "frontend/package-lock.json",
+    "frontend/src/main.tsx",
+    "frontend/src/App.tsx",
+    "frontend/src/index.css"
+  ],
+  "actualExecutionFlow": [
+    "frontend/index.html mounts #root and loads /src/main.tsx",
+    "frontend/src/main.tsx wraps <App /> in <StrictMode> and <BrowserRouter> and imports index.css",
+    "frontend/src/App.tsx renders <Routes> inside <AppLayout> using MODULE_ITEMS from src/config/navigation.ts",
+    "frontend/src/components/AppLayout.tsx uses useLocation() to resolve topbar title, renders NavLink sidebar and mobile drawer toggle state, and displays active page in <Outlet />",
+    "DashboardPage renders overview and links to MODULE_ITEMS; PlaceholderPage renders non-functional notice and Back to Dashboard link"
+  ],
+  "buildAndLintResults": {
+    "build": {
+      "command": "npm.cmd run build (tsc -b && vite build)",
+      "status": "passed",
+      "output": "dist/index.html (0.48 kB), dist/assets/index-Dm2ufQ65.css (4.48 kB), dist/assets/index-HVdDIjGl.js (261.74 kB), built in 617ms"
+    },
+    "lint": {
+      "command": "npm.cmd run lint (oxlint)",
+      "status": "passed",
+      "warnings": 0,
+      "errors": 0
+    },
+    "dependencyAudit": {
+      "vulnerabilities": 0
+    }
+  },
+  "playwrightVerification": {
+    "devServerUrl": "http://localhost:5173/",
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "failedNetworkRequests": 0,
+    "scenarios": [
+      {
+        "name": "Homepage load (desktop 1280x800)",
+        "status": "passed",
+        "details": "Title 'StudySpace — AI Academic Platform', Dashboard heading and all 6 placeholder module cards rendered."
+      },
+      {
+        "name": "Sidebar navigation across all 6 placeholders",
+        "status": "passed",
+        "details": "Verified /subjects, /study-assistant, /visual-learning, /assignment-research, /exam-mode, and /academic-planner update URL, topbar heading, active nav state, and render Not Implemented notice."
+      },
+      {
+        "name": "Back to Dashboard link",
+        "status": "passed",
+        "details": "Clicking 'Back to Dashboard' from /academic-planner navigated back to /."
+      },
+      {
+        "name": "Unknown route fallback",
+        "status": "passed",
+        "details": "Navigating to /unknown-route redirected to /."
+      },
+      {
+        "name": "Mobile responsiveness (390x844)",
+        "status": "passed",
+        "details": "Mobile header and Menu button rendered; clicking Menu expanded sidebar drawer (aria-expanded=true)."
+      }
+    ],
+    "screenshots": [
+      "reports/screenshots/stage-001-dashboard-desktop.png",
+      "reports/screenshots/stage-001-subjects-desktop.png",
+      "reports/screenshots/stage-001-dashboard-mobile.png",
+      "reports/screenshots/stage-001-mobile-menu.png"
+    ]
+  },
+  "significantDecisions": [
+    "ADR-001: Separate frontend/ directory to preserve clean separation for a future Python backend/",
+    "ADR-002: React + TypeScript + Vite for simple dev/debug experience and fast HMR",
+    "ADR-003: react-router in declarative mode (verified via Context7 MCP)",
+    "ADR-004: Plain CSS with custom properties to avoid unnecessary styling dependencies in Stage 001",
+    "ADR-005: Defer Python/FastAPI backend to future stage",
+    "ADR-006: Use npm.cmd/npx.cmd on Windows due to PowerShell execution policy blocking npm.ps1"
+  ],
+  "knownIssuesAndLimitations": [
+    "PowerShell execution policy blocks npm.ps1; Windows users should run npm.cmd/npx.cmd.",
+    "No backend, database, authentication, document upload, or AI features are implemented yet.",
+    "Production hosting of this SPA will require fallback routing to index.html for client-side paths.",
+    "Default create-vite template assets (src/assets/*, src/App.css) remain unused in frontend/src/ and can be cleaned up if desired."
+  ],
+  "recommendedNextStage": "Stage 002: Initialize the Python FastAPI backend/ with a health endpoint, CORS configuration, and a minimal frontend connectivity check (plus optional cleanup of unused Vite template assets)."
+}

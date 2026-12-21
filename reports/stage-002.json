@@ -1,0 +1,167 @@
+{
+  "stage": "002",
+  "title": "Backend Foundation + Git Initialization",
+  "status": "verified",
+  "backendStack": {
+    "python": "3.14.7",
+    "fastapi": "0.168.3",
+    "uvicorn": "0.58.0",
+    "pydantic": "2.14.4",
+    "pydanticSettings": "2.16.4",
+    "pythonDotenv": "1.2.4",
+    "starlette": "1.11.2",
+    "venvPath": "backend/.venv"
+  },
+  "projectStructure": {
+    "root": [".git/", ".gitignore", ".env.example", "backend/", "docs/", "frontend/", "reports/"],
+    "backend": [
+      "backend/requirements.txt",
+      "backend/app/__init__.py",
+      "backend/app/main.py",
+      "backend/app/config.py",
+      "backend/app/schemas.py",
+      "backend/app/routers/__init__.py",
+      "backend/app/routers/health.py"
+    ],
+    "frontendAdditions": [
+      "frontend/src/api/health.ts",
+      "frontend/src/components/BackendStatus.tsx"
+    ]
+  },
+  "filesCreated": [
+    ".gitignore",
+    ".env.example",
+    "backend/requirements.txt",
+    "backend/app/__init__.py",
+    "backend/app/main.py",
+    "backend/app/config.py",
+    "backend/app/schemas.py",
+    "backend/app/routers/__init__.py",
+    "backend/app/routers/health.py",
+    "frontend/src/api/health.ts",
+    "frontend/src/components/BackendStatus.tsx",
+    "reports/stage-002.json",
+    "reports/screenshots/stage-002-connected-desktop.png",
+    "reports/screenshots/stage-002-disconnected-desktop.png"
+  ],
+  "filesModified": [
+    "frontend/src/pages/DashboardPage.tsx",
+    "frontend/src/index.css",
+    "docs/decisions.md",
+    "docs/architecture.md",
+    "docs/flow.md"
+  ],
+  "apiEndpoints": [
+    {
+      "method": "GET",
+      "path": "/",
+      "responseModel": "RootResponse",
+      "exampleResponse": {
+        "service": "studyspace-backend",
+        "status": "ok",
+        "health_endpoint": "/api/health"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "responseModel": "HealthResponse",
+      "exampleResponse": {
+        "status": "ok",
+        "service": "studyspace-backend"
+      }
+    }
+  ],
+  "environmentVariables": [
+    "BACKEND_HOST",
+    "BACKEND_PORT",
+    "CORS_ORIGINS",
+    "APP_ENV",
+    "VITE_API_BASE_URL"
+  ],
+  "frontendBackendFlow": [
+    "DashboardPage mounts BackendStatus component",
+    "BackendStatus calls fetchBackendHealth(AbortSignal) from src/api/health.ts",
+    "fetch() sends GET {VITE_API_BASE_URL}/api/health",
+    "FastAPI CORSMiddleware checks Origin against settings.allowed_origins",
+    "routers/health.py returns HealthResponse(status='ok', service='studyspace-backend')",
+    "BackendStatus displays Connected with service details, or Disconnected with error message and Retry button on failure"
+  ],
+  "buildAndLintResults": {
+    "frontendBuild": {
+      "command": "npm.cmd run build (tsc -b && vite build)",
+      "status": "passed",
+      "output": "dist/index.html (0.48 kB), dist/assets/index-CGFkFlO5.css (5.53 kB), dist/assets/index-F0DZUwkE.js (263.51 kB), built in 603ms"
+    },
+    "frontendLint": {
+      "command": "npm.cmd run lint (oxlint)",
+      "status": "passed",
+      "warnings": 0,
+      "errors": 0
+    }
+  },
+  "apiTests": [
+    {
+      "name": "GET /",
+      "statusCode": 200,
+      "accessControlAllowOrigin": null,
+      "result": "passed"
+    },
+    {
+      "name": "GET /api/health",
+      "statusCode": 200,
+      "body": { "status": "ok", "service": "studyspace-backend" },
+      "result": "passed"
+    },
+    {
+      "name": "CORS allowed origin (http://localhost:5173)",
+      "statusCode": 200,
+      "accessControlAllowOrigin": "http://localhost:5173",
+      "result": "passed"
+    },
+    {
+      "name": "CORS disallowed origin (http://evil.example)",
+      "statusCode": 200,
+      "accessControlAllowOrigin": null,
+      "result": "passed"
+    }
+  ],
+  "playwrightVerification": {
+    "frontendUrl": "http://localhost:5173/",
+    "backendUrl": "http://127.0.0.1:8000/",
+    "scenarios": [
+      {
+        "name": "Dashboard load with backend running",
+        "status": "passed",
+        "details": "Displayed 'Connected', service 'studyspace-backend', status 'ok'. Console: 0 errors, 0 warnings."
+      },
+      {
+        "name": "Backend stopped and Retry clicked",
+        "status": "passed",
+        "details": "Gracefully transitioned to 'Disconnected' with 'Failed to connect: Failed to fetch' and did not crash. Console: 1 expected ERR_CONNECTION_REFUSED error."
+      },
+      {
+        "name": "Backend restarted and Retry clicked",
+        "status": "passed",
+        "details": "Recovered cleanly back to 'Connected' showing service 'studyspace-backend' (status: ok)."
+      }
+    ],
+    "screenshots": [
+      "reports/screenshots/stage-002-connected-desktop.png",
+      "reports/screenshots/stage-002-disconnected-desktop.png"
+    ]
+  },
+  "gitStatus": {
+    "initialized": true,
+    "branch": "master",
+    "commits": 0,
+    "untrackedEntries": [".env.example", ".gitignore", "backend/", "docs/", "frontend/", "reports/"],
+    "ignoredVerified": [".playwright-mcp/", "frontend/node_modules/", "frontend/dist/", "backend/.venv/"]
+  },
+  "knownIssues": [
+    "Sidebar subtitle and topbar pill still display 'Stage 001' labels; intentionally left unchanged to avoid unrequested frontend edits.",
+    "PowerShell execution policy blocks npm.ps1; Windows contributors should use npm.cmd/npx.cmd.",
+    "No database, authentication, document upload, or AI features are implemented yet."
+  ],
+  "recommendedNextStage": "Stage 003: Add SQLite/SQLAlchemy database foundation and basic Subject CRUD API endpoints wired to the My Subjects view."
+}
