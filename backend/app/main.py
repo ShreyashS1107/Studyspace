@@ -7,6 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.config import settings
 from app.database import create_db_and_tables
+from app.routers.documents import router as documents_router
 from app.routers.health import router as health_router
 from app.routers.subjects import router as subjects_router
 from app.routers.syllabus import router as syllabus_router
@@ -21,8 +22,8 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="StudySpace Backend API",
-    version="0.3.0",
-    description="Stage 004 backend with Subject Workspace, Units, and Topics.",
+    version="0.4.0",
+    description="Stage 005 backend with Subject Workspace, Syllabus, and Document Library.",
     lifespan=lifespan,
 )
 
@@ -32,6 +33,7 @@ app.add_middleware(
     allow_credentials=False,
     allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Accept", "Content-Type"],
+    expose_headers=["Content-Disposition"],
 )
 
 
@@ -70,3 +72,4 @@ async def read_root() -> RootResponse:
 app.include_router(health_router)
 app.include_router(subjects_router)
 app.include_router(syllabus_router)
+app.include_router(documents_router)

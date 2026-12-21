@@ -1,6 +1,16 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+DocumentCategory = Literal[
+    "Syllabus",
+    "Notes",
+    "Previous Year Papers",
+    "Textbook / Reference Material",
+    "Assignments",
+    "Other",
+]
 
 
 def _strip_required(value: str, label: str) -> str:
@@ -167,3 +177,55 @@ class TopicResponse(BaseModel):
     position: int
     created_at: datetime
     updated_at: datetime
+
+
+class DocumentUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    category: DocumentCategory | None = None
+    description: str | None = Field(default=None, max_length=2000)
+    unit_id: str | None = None
+    topic_id: str | None = None
+
+    @field_validator("title")
+    @classmethod
+    def validate_title(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return _strip_required(value, "Document title")
+
+    @field_validator("description")
+    @classmethod
+    def normalize_description(cls, value: str | None) -> str | None:
+        return _strip_optional(value)
+
+    @field_validator("unit_id", "topic_id")
+    @classmethod
+    def normalize_optional_id(cls, value: str | None) -> str | None:
+        return _strip_optional(value)
+
+
+class DocumentResponse(BaseModel):
+    """Public document metadata (never exposes absolute filesystem paths)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    subject_id: str
+    unit_id: str | None
+    topic_id: str | None
+    title: str
+    original_filename: str
+    file_extension: str
+    mime_type: str
+    file_size: int
+    category: str
+    description: str | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class DocumentListResponse(BaseModel):
+    items: list[DocumentResponse]
+    total: int
+    offset: int
+    limit: int

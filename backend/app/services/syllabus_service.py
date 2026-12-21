@@ -80,7 +80,10 @@ def update_unit(db: Session, unit: Unit, payload: UnitUpdate) -> Unit:
 
 
 def delete_unit(db: Session, unit: Unit) -> None:
-    """Delete a unit and cascade-delete its topics."""
+    """Detach linked documents, then delete a unit and cascade-delete its topics."""
+    from app.services.document_service import detach_documents_from_unit
+
+    detach_documents_from_unit(db, unit.id)
     db.delete(unit)
     db.commit()
 

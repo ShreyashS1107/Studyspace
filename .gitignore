@@ -40,7 +40,7 @@ backend/.env.*
 *.swo
 *~
 
-# Local databases
+# Local databases & uploaded files
 backend/data/
 *.db
 *.db-journal

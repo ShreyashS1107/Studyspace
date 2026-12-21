@@ -1,0 +1,170 @@
+{
+  "stage": "005",
+  "title": "Document Upload & Metadata",
+  "status": "verified",
+  "technologyVersions": {
+    "python": "3.14.7",
+    "fastapi": "0.168.3",
+    "uvicorn": "0.58.0",
+    "sqlalchemy": "2.1.10",
+    "pydantic": "2.14.4",
+    "pythonMultipart": "0.0.37",
+    "pytest": "9.2.0",
+    "httpx": "0.29.0",
+    "react": "^19.3.1",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5",
+    "reactRouter": "^8.5.5"
+  },
+  "databaseModel": {
+    "table": "documents",
+    "fields": [
+      "id (UUID PK)",
+      "subject_id (FK -> subjects.id ON DELETE CASCADE, NOT NULL)",
+      "unit_id (FK -> units.id ON DELETE SET NULL, NULL)",
+      "topic_id (FK -> topics.id ON DELETE SET NULL, NULL)",
+      "title",
+      "original_filename",
+      "storage_key (UNIQUE, internal only)",
+      "file_extension",
+      "mime_type",
+      "file_size",
+      "category",
+      "description",
+      "created_at",
+      "updated_at"
+    ],
+    "categories": [
+      "Syllabus",
+      "Notes",
+      "Previous Year Papers",
+      "Textbook / Reference Material",
+      "Assignments",
+      "Other"
+    ]
+  },
+  "supportedFormatsAndLimits": {
+    "extensions": [".pdf", ".docx", ".pptx", ".txt"],
+    "maxFileSizeBytes": 26214400,
+    "maxFileSizeLabel": "25 MB"
+  },
+  "storageConfiguration": {
+    "backend": "LocalStorageService (behind StorageBackend protocol)",
+    "envVar": "UPLOAD_DIR",
+    "defaultPath": "./data/uploads",
+    "layout": "backend/data/uploads/{subject_id}/{document_id}/{safe_filename}",
+    "gitignored": true,
+    "exposesAbsoluteServerPaths": false
+  },
+  "apiEndpoints": [
+    { "method": "POST", "path": "/api/subjects/{subject_id}/documents", "status": "201, 404, 422, 500" },
+    { "method": "GET", "path": "/api/subjects/{subject_id}/documents", "status": "200, 404, 422" },
+    { "method": "GET", "path": "/api/subjects/{subject_id}/documents/{document_id}", "status": "200, 404" },
+    { "method": "PATCH", "path": "/api/subjects/{subject_id}/documents/{document_id}", "status": "200, 404, 422" },
+    { "method": "GET", "path": "/api/subjects/{subject_id}/documents/{document_id}/download", "status": "200, 404" },
+    { "method": "DELETE", "path": "/api/subjects/{subject_id}/documents/{document_id}", "status": "204, 404" }
+  ],
+  "filesCreated": [
+    "backend/app/models/document.py",
+    "backend/app/services/file_validation.py",
+    "backend/app/services/storage_service.py",
+    "backend/app/services/document_service.py",
+    "backend/app/routers/documents.py",
+    "backend/tests/test_documents.py",
+    "frontend/src/api/documents.ts",
+    "frontend/src/components/DocumentLibrarySection.tsx",
+    "reports/stage-005.json",
+    "reports/screenshots/stage-005-docs-empty.png",
+    "reports/screenshots/stage-005-docs-list.png",
+    "reports/screenshots/stage-005-docs-filtered.png",
+    "reports/screenshots/stage-005-docs-error.png"
+  ],
+  "filesModified": [
+    ".env.example",
+    ".gitignore",
+    "backend/requirements.txt",
+    "backend/app/config.py",
+    "backend/app/models/__init__.py",
+    "backend/app/models/subject.py",
+    "backend/app/schemas.py",
+    "backend/app/services/syllabus_service.py",
+    "backend/app/routers/subjects.py",
+    "backend/app/main.py",
+    "frontend/src/pages/SubjectDetailPage.tsx",
+    "frontend/src/index.css",
+    "docs/decisions.md",
+    "docs/architecture.md",
+    "docs/flow.md"
+  ],
+  "backendTestResults": {
+    "pytest": {
+      "command": "backend\\.venv\\Scripts\\python.exe -m pytest -v",
+      "passed": 11,
+      "failed": 0,
+      "warnings": 3,
+      "tests": [
+        "test_upload_all_supported_types_and_download",
+        "test_associations_filtering_metadata_update_and_duplicates",
+        "test_validation_rejects_bad_uploads",
+        "test_rollback_cleans_up_file_and_cascade_deletes",
+        "test_health_endpoint",
+        "test_subject_crud_and_persistence",
+        "test_subject_validation_and_missing",
+        "test_cors_headers_and_preflight",
+        "test_units_and_topics_crud_ordering_and_persistence",
+        "test_relationship_isolation_and_cascade_subject_delete",
+        "test_validation_and_missing_resources"
+      ]
+    },
+    "downloadByteVerification": { "statusCode": 200, "contentDisposition": "attachment; filename=\"cpu-scheduling-notes.txt\"" },
+    "cleanupOrphanCheck": { "subjects": 0, "units": 0, "topics": 0, "documents": 0, "filesOnDisk": 0 }
+  },
+  "frontendResults": {
+    "build": { "command": "npm.cmd run build", "status": "passed", "duration": "546ms" },
+    "lint": { "command": "npm.cmd run lint", "status": "passed", "warnings": 0, "errors": 0 }
+  },
+  "playwrightVerification": {
+    "executed": true,
+    "status": "passed",
+    "scenarios": [
+      { "name": "Open subject workspace with empty Document Library", "status": "passed" },
+      { "name": "Upload Syllabus PDF ('OS Course Syllabus')", "status": "passed" },
+      { "name": "Upload Notes TXT linked to Unit + Topic ('CPU Scheduling Notes')", "status": "passed" },
+      { "name": "Upload Previous Year Papers PDF ('OS End-Sem Paper 2025')", "status": "passed" },
+      { "name": "Category filter ('Notes' -> 1 document)", "status": "passed" },
+      { "name": "Download endpoint returns exact bytes and safe headers", "status": "passed" },
+      { "name": "Edit document metadata ('CPU Scheduling Revision Notes' + description)", "status": "passed" },
+      { "name": "Refresh browser and verify persistence of all 3 documents and edits", "status": "passed" },
+      { "name": "Delete document with confirmation -> removes DB row and physical file", "status": "passed" },
+      { "name": "Stop backend -> error state + Retry -> restart backend -> recovery", "status": "passed" }
+    ]
+  },
+  "screenshots": [
+    "reports/screenshots/stage-005-docs-empty.png",
+    "reports/screenshots/stage-005-docs-list.png",
+    "reports/screenshots/stage-005-docs-filtered.png",
+    "reports/screenshots/stage-005-docs-error.png"
+  ],
+  "securityValidations": [
+    "Filename null-byte and path-traversal rejection + sanitization",
+    "StorageBackend._safe_path() verifies resolved path stays within configured UPLOAD_DIR",
+    "Extension allowlist (.pdf, .docx, .pptx, .txt) and canonical MIME enforcement",
+    "File signature/container checks (%PDF-, OOXML ZIP structure, UTF-8 text without null bytes)",
+    "Empty file and configurable max-size (25 MB) rejection",
+    "Safe download headers (Content-Disposition attachment/inline, X-Content-Type-Options: nosniff)",
+    "No absolute server paths or storage_key exposed in API responses",
+    "DB commit rollback deletes written file; document deletion removes physical file and empty dirs"
+  ],
+  "significantDecisions": [
+    "ADR-014: LocalStorageService behind StorageBackend protocol for future cloud migration",
+    "ADR-015: Shared subject-level documents table with category as metadata",
+    "ADR-016: Multi-layer upload validation (extension, MIME, size, signature/container)",
+    "ADR-017: ON DELETE SET NULL on unit/topic deletion to preserve student files; CASCADE + dir removal on subject deletion"
+  ],
+  "knownIssues": [
+    "No authentication yet; documents are not isolated between users.",
+    "Deprecation warnings in pytest: StarletteDeprecationWarning for HTTP_422_UNPROCESSABLE_ENTITY and httpx/TestClient.",
+    "Git working tree contains uncommitted Stage 005 changes pending review."
+  ],
+  "suggestedNextStage": "Stage 006: Document text extraction pipeline (PDF/DOCX/PPTX/TXT) storing extracted text metadata per document without AI/RAG yet."
+}

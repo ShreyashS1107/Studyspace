@@ -1,16 +1,17 @@
-# StudySpace — Current Architecture (Stage 004)
+# StudySpace — Current Architecture (Stage 005)
 
-This document describes the **currently implemented** architecture of StudySpace as of **Stage 004**. Document uploads, PDF/OCR extraction, RAG, AI chat, exam/assignment generation, and authentication are not implemented yet.
+This document describes the **currently implemented** architecture of StudySpace as of **Stage 005**. PDF text extraction, OCR, embeddings, vector databases, RAG, AI chat, exam/assignment generation, cloud storage, and authentication are not implemented yet.
 
 ## High-Level View
 
 ```mermaid
 flowchart LR
     Browser["Browser"] --> Frontend["React + Vite SPA (frontend/, :5173)"]
-    Frontend -- "REST JSON (CORS)" --> Routers["FastAPI Routers (health, subjects, syllabus)"]
-    Routers --> Services["Services (subject_service, syllabus_service)"]
-    Services --> Session["SQLAlchemy Session (get_db)"]
-    Session --> DB[("SQLite: backend/data/studyspace.db")]
+    Frontend -- "REST / Multipart (CORS)" --> Routers["FastAPI Routers (health, subjects, syllabus, documents)"]
+    Routers --> Services["Services (subject, syllabus, document, file_validation)"]
+    Services --> DB[("SQLite: backend/data/studyspace.db")]
+    Services --> Storage["LocalStorageService (StorageBackend)"]
+    Storage --> Disk[("backend/data/uploads/{subject_id}/{document_id}/")]
 ```
 
 ## Entity Relationship Diagram
@@ -19,99 +20,62 @@ flowchart LR
 erDiagram
     SUBJECT ||--o{ UNIT : "has (CASCADE)"
     UNIT ||--o{ TOPIC : "has (CASCADE)"
+    SUBJECT ||--o{ DOCUMENT : "owns (CASCADE)"
+    UNIT |o--o{ DOCUMENT : "optional (SET NULL)"
+    TOPIC |o--o{ DOCUMENT : "optional (SET NULL)"
 
-    SUBJECT {
-        string id PK "UUID v4"
-        string name "NOT NULL, non-unique"
-        text description "NULL"
-        datetime created_at
-        datetime updated_at
-    }
-    UNIT {
+    DOCUMENT {
         string id PK "UUID v4"
         string subject_id FK "-> subjects.id"
+        string unit_id FK "NULL -> units.id"
+        string topic_id FK "NULL -> topics.id"
         string title "NOT NULL"
+        string original_filename "NOT NULL"
+        string storage_key "UNIQUE, internal only"
+        string file_extension ".pdf/.docx/.pptx/.txt"
+        string mime_type "canonical validated MIME"
+        int file_size "bytes"
+        string category "6 supported categories"
         text description "NULL"
-        int position "NOT NULL, >= 0"
-        datetime created_at
-        datetime updated_at
-    }
-    TOPIC {
-        string id PK "UUID v4"
-        string unit_id FK "-> units.id"
-        string title "NOT NULL"
-        text description "NULL"
-        int position "NOT NULL, >= 0"
         datetime created_at
         datetime updated_at
     }
 ```
 
-## Directory Structure
+## Backend Responsibilities (Stage 005 Additions)
 
-```text
-collegeai/
-├── backend/
-│   ├── data/studyspace.db             # Gitignored SQLite database
-│   ├── requirements.txt
-│   ├── tests/
-│   │   ├── test_subjects.py           # Subject CRUD, validation, CORS tests
-│   │   └── test_syllabus.py           # Unit/Topic CRUD, scoping, cascade tests
-│   └── app/
-│       ├── main.py                    # Lifespan, CORS, error handlers, routers
-│       ├── config.py                  # Settings (incl. DATABASE_URL)
-│       ├── database.py                # Engine, Base, SessionLocal, get_db()
-│       ├── schemas.py                 # Pydantic schemas for Health/Subject/Unit/Topic
-│       ├── models/
-│       │   ├── __init__.py
-│       │   ├── subject.py             # Subject ORM model
-│       │   ├── unit.py                # Unit ORM model
-│       │   └── topic.py               # Topic ORM model
-│       ├── services/
-│       │   ├── subject_service.py     # Subject DB operations
-│       │   └── syllabus_service.py    # Unit & Topic DB operations
-│       └── routers/
-│           ├── health.py              # GET /api/health
-│           ├── subjects.py            # /api/subjects CRUD
-│           └── syllabus.py            # /api/subjects/{id}/units/... CRUD
-├── docs/
-│   ├── architecture.md
-│   ├── decisions.md
-│   └── flow.md
-├── frontend/
-│   └── src/
-│       ├── api/
-│       │   ├── health.ts
-│       │   ├── subjects.ts
-│       │   └── syllabus.ts            # Typed Unit & Topic API client
-│       ├── components/
-│       │   ├── AppLayout.tsx
-│       │   ├── BackendStatus.tsx
-│       │   └── SyllabusSection.tsx    # Units/topics CRUD + expand/collapse UI
-│       └── pages/
-│           ├── DashboardPage.tsx
-│           ├── SubjectsPage.tsx
-│           ├── SubjectDetailPage.tsx  # Subject Workspace (details + SyllabusSection)
-│           └── PlaceholderPage.tsx
-└── reports/
-    ├── stage-001.json
-    ├── stage-002.json
-    ├── stage-003.json
-    ├── stage-004.json
-    └── screenshots/
-```
+| File | Responsibility |
+| --- | --- |
+| `backend/app/models/document.py` | `Document` ORM model and `DOCUMENT_CATEGORIES` constant. |
+| `backend/app/services/file_validation.py` | Filename sanitization, path-traversal checks, extension/size/MIME/signature/container validation. |
+| `backend/app/services/storage_service.py` | `StorageBackend` protocol and `LocalStorageService` with safe path resolution and directory cleanup. |
+| `backend/app/services/document_service.py` | Relationship checks (`topic` requires `unit`), upload rollback cleanup, filtered listing, metadata update, delete, and `detach_documents_from_unit()`. |
+| `backend/app/routers/documents.py` | Thin FastAPI routes for upload, list, get, patch, download/inline PDF preview (`FileResponse` with `X-Content-Type-Options: nosniff`), and delete. |
 
-## Syllabus API Endpoints
+## Document API Endpoints
 
 | Method | Path | Purpose | Status Codes |
 | --- | --- | --- | --- |
-| `POST` | `/api/subjects/{subject_id}/units` | Create unit | `201`, `404`, `422` |
-| `GET` | `/api/subjects/{subject_id}/units` | List units (ordered) | `200`, `404` |
-| `GET` | `/api/subjects/{subject_id}/units/{unit_id}` | Get unit (scoped) | `200`, `404` |
-| `PATCH` | `/api/subjects/{subject_id}/units/{unit_id}` | Update unit / order | `200`, `404`, `422` |
-| `DELETE` | `/api/subjects/{subject_id}/units/{unit_id}` | Delete unit + topics | `204`, `404` |
-| `POST` | `/api/subjects/{subject_id}/units/{unit_id}/topics` | Create topic | `201`, `404`, `422` |
-| `GET` | `/api/subjects/{subject_id}/units/{unit_id}/topics` | List topics (ordered) | `200`, `404` |
-| `GET` | `/api/subjects/{subject_id}/units/{unit_id}/topics/{topic_id}` | Get topic (scoped) | `200`, `404` |
-| `PATCH` | `/api/subjects/{subject_id}/units/{unit_id}/topics/{topic_id}` | Update topic / order | `200`, `404`, `422` |
-| `DELETE` | `/api/subjects/{subject_id}/units/{unit_id}/topics/{topic_id}` | Delete topic | `204`, `404` |
+| `POST` | `/api/subjects/{subject_id}/documents` | Multipart upload | `201`, `404`, `422`, `500` |
+| `GET` | `/api/subjects/{subject_id}/documents` | List + filter (`category`, `unit_id`, `topic_id`) + paginate | `200`, `404`, `422` |
+| `GET` | `/api/subjects/{subject_id}/documents/{document_id}` | Metadata retrieval | `200`, `404` |
+| `PATCH` | `/api/subjects/{subject_id}/documents/{document_id}` | Update title, category, description, unit/topic | `200`, `404`, `422` |
+| `GET` | `/api/subjects/{subject_id}/documents/{document_id}/download` | Download original file (`?inline=true` for PDF preview) | `200`, `404` |
+| `DELETE` | `/api/subjects/{subject_id}/documents/{document_id}` | Delete metadata + physical file | `204`, `404` |
+
+## Frontend Additions
+
+| File | Responsibility |
+| --- | --- |
+| `frontend/src/api/documents.ts` | Typed client for document upload, list/filter, update, delete, and download/preview URLs. |
+| `frontend/src/components/DocumentLibrarySection.tsx` | Subject workspace Document Library: upload form, category/unit/topic selectors and filters, metadata display, preview/download links, inline edit, delete with confirmation, empty/loading/uploading/error/retry/success states. |
+
+## Environment Variables
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | `sqlite:///./data/studyspace.db` | SQLAlchemy connection URL |
+| `UPLOAD_DIR` | `./data/uploads` | Local upload storage root (gitignored) |
+| `MAX_UPLOAD_SIZE_BYTES` | `26214400` | Max upload size (25 MB) |
+| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Explicit CORS allowlist |
+| `VITE_API_BASE_URL` | `http://127.0.0.1:8000` | Frontend API base URL |

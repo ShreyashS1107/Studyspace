@@ -11,10 +11,12 @@ from app.schemas import (
     SubjectUpdate,
 )
 from app.services import subject_service
+from app.services.storage_service import StorageBackend, get_storage
 
 router = APIRouter(prefix="/api/subjects", tags=["subjects"])
 
 DbSession = Annotated[Session, Depends(get_db)]
+Storage = Annotated[StorageBackend, Depends(get_storage)]
 
 
 @router.post(
@@ -72,8 +74,10 @@ def update_subject(
 
 
 @router.delete("/{subject_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_subject(subject_id: str, db: DbSession) -> Response:
-    """Delete a subject by ID."""
+def delete_subject(
+    subject_id: str, db: DbSession, storage: Storage
+) -> Response:
+    """Delete a subject by ID and remove its stored upload directory."""
     subject = subject_service.get_subject_by_id(db, subject_id)
     if subject is None:
         raise HTTPException(
@@ -81,4 +85,5 @@ def delete_subject(subject_id: str, db: DbSession) -> Response:
             detail="Subject not found",
         )
     subject_service.delete_subject(db, subject)
+    storage.delete_subject_dir(subject_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

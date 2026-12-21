@@ -6,6 +6,7 @@ import {
   type Subject,
   updateSubject,
 } from "../api/subjects";
+import { DocumentLibrarySection } from "../components/DocumentLibrarySection";
 import { SyllabusSection } from "../components/SyllabusSection";
 
 export function SubjectDetailPage() {
@@ -238,7 +239,10 @@ export function SubjectDetailPage() {
       </section>
 
       {!loading && !error && subject && (
-        <SyllabusSection subjectId={subject.id} />
+        <>
+          <SyllabusSection subjectId={subject.id} />
+          <DocumentLibrarySection subjectId={subject.id} />
+        </>
       )}
     </div>
   );

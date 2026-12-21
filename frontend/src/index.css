@@ -565,6 +565,70 @@ a {
   margin-top: 0;
 }
 
+.doc-upload-form {
+  max-width: 760px;
+}
+
+.doc-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.doc-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.doc-filters .form-input {
+  flex: 1 1 180px;
+}
+
+.doc-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.doc-item {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  background-color: #fafafa;
+}
+
+.doc-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.doc-title {
+  font-size: 0.98rem;
+}
+
+.doc-meta {
+  margin: 0.2rem 0 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.doc-actions {
+  flex-wrap: wrap;
+}
+
+.status-detail--success {
+  color: #065f46;
+}
+
 @media (max-width: 768px) {
   .app-shell {
     flex-direction: column;
