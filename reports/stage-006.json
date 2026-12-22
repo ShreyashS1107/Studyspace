@@ -1,0 +1,136 @@
+{
+  "stage": "006",
+  "title": "Document Text Extraction Pipeline",
+  "status": "verified",
+  "technologyVersions": {
+    "python": "3.14.7",
+    "fastapi": "0.168.3",
+    "sqlalchemy": "2.1.10",
+    "pypdf": "7.4.2",
+    "pythonDocx": "1.2.0",
+    "pythonPptx": "1.0.2",
+    "lxml": "6.2.1",
+    "pillow": "13.0.0",
+    "pytest": "9.2.0",
+    "react": "^19.3.1",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5"
+  },
+  "supportedFormats": [".pdf", ".docx", ".pptx", ".txt"],
+  "extractionArchitecture": {
+    "coordinator": "backend/app/services/document_extraction_service.py",
+    "extractors": [
+      "backend/app/services/extractors/base.py",
+      "backend/app/services/extractors/pdf_extractor.py",
+      "backend/app/services/extractors/docx_extractor.py",
+      "backend/app/services/extractors/pptx_extractor.py",
+      "backend/app/services/extractors/txt_extractor.py"
+    ],
+    "usesStorageAbstraction": true,
+    "maxExtractedChars": 2000000
+  },
+  "databaseModels": {
+    "DocumentExtraction": "document_extractions (1:1 with documents, ON DELETE CASCADE)",
+    "DocumentTextSegment": "document_text_segments (many:1 with document_extractions, ON DELETE CASCADE, ordered by sequence_number)"
+  },
+  "extractionStatuses": ["pending", "processing", "completed", "partial", "failed"],
+  "apiEndpoints": [
+    { "method": "GET", "path": "/api/subjects/{subject_id}/documents/{document_id}/extraction", "status": "200, 404" },
+    { "method": "POST", "path": "/api/subjects/{subject_id}/documents/{document_id}/extract", "status": "200, 404" },
+    { "method": "GET", "path": "/api/subjects/{subject_id}/documents/{document_id}/extraction/content", "status": "200, 404" },
+    { "method": "GET", "path": "/api/subjects/{subject_id}/documents/{document_id}/extraction/segments", "status": "200, 404" }
+  ],
+  "filesCreated": [
+    "backend/app/models/extraction.py",
+    "backend/app/services/extractors/__init__.py",
+    "backend/app/services/extractors/base.py",
+    "backend/app/services/extractors/pdf_extractor.py",
+    "backend/app/services/extractors/docx_extractor.py",
+    "backend/app/services/extractors/pptx_extractor.py",
+    "backend/app/services/extractors/txt_extractor.py",
+    "backend/app/services/document_extraction_service.py",
+    "backend/tests/test_extraction.py",
+    "frontend/src/api/extraction.ts",
+    "frontend/src/components/ExtractedContentPreview.tsx",
+    "reports/stage-006.json",
+    "reports/screenshots/stage-006-pdf-preview.png",
+    "reports/screenshots/stage-006-pptx-preview.png",
+    "reports/screenshots/stage-006-failed-preview.png"
+  ],
+  "filesModified": [
+    "backend/requirements.txt",
+    "backend/app/config.py",
+    "backend/app/models/__init__.py",
+    "backend/app/models/document.py",
+    "backend/app/schemas.py",
+    "backend/app/services/storage_service.py",
+    "backend/app/routers/documents.py",
+    "backend/app/main.py",
+    "frontend/src/api/documents.ts",
+    "frontend/src/components/DocumentLibrarySection.tsx",
+    "frontend/src/index.css",
+    "docs/decisions.md",
+    "docs/architecture.md",
+    "docs/flow.md"
+  ],
+  "backendTestResults": {
+    "pytest": {
+      "command": "backend\\.venv\\Scripts\\python.exe -m pytest -v",
+      "passed": 17,
+      "failed": 0,
+      "warnings": 2
+    },
+    "cleanupOrphanCheck": {
+      "subjects": 0,
+      "units": 0,
+      "topics": 0,
+      "documents": 0,
+      "document_extractions": 0,
+      "document_text_segments": 0,
+      "filesOnDisk": 0
+    }
+  },
+  "frontendResults": {
+    "build": { "command": "npm.cmd run build", "status": "passed", "duration": "371ms" },
+    "lint": { "command": "npm.cmd run lint", "status": "passed", "warnings": 0, "errors": 0 }
+  },
+  "playwrightVerification": {
+    "executed": true,
+    "status": "passed",
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "scenarios": [
+      { "name": "Upload multi-page PDF via UI -> auto extraction 'Text extracted'", "status": "passed" },
+      { "name": "Preview PDF -> Page 1 and Page 2 locators rendered", "status": "passed" },
+      { "name": "Preview DOCX -> Heading 1, Paragraph 2 (Unicode), Table 1 rendered", "status": "passed" },
+      { "name": "Preview PPTX -> Slide 1 and Slide 2 (with table) rendered", "status": "passed" },
+      { "name": "Preview TXT -> Paragraph 1/2 with Hindi/French/Greek Unicode preserved", "status": "passed" },
+      { "name": "Blank/image-only PDF -> 'Extraction failed' (NO_EXTRACTABLE_TEXT) + Retry Extraction button", "status": "passed" },
+      { "name": "Retry Extraction triggered cleanly with 0 console errors", "status": "passed" },
+      { "name": "Original PDF download verified (HTTP 200, valid %PDF- bytes)", "status": "passed" },
+      { "name": "Subject deletion cascades to documents, extractions, segments, and disk files", "status": "passed" }
+    ]
+  },
+  "screenshots": [
+    "reports/screenshots/stage-006-pdf-preview.png",
+    "reports/screenshots/stage-006-pptx-preview.png",
+    "reports/screenshots/stage-006-failed-preview.png"
+  ],
+  "extractionLimitations": [
+    "Scanned/image-only PDFs fail with NO_EXTRACTABLE_TEXT (OCR is intentionally excluded).",
+    "Password-protected PDFs fail with ENCRYPTED_PDF.",
+    "Non-UTF-8 TXT files fail with INVALID_ENCODING.",
+    "Synchronous extraction runs during upload; background job queue is deferred."
+  ],
+  "significantDecisions": [
+    "ADR-018: Separate document_extractions and document_text_segments tables",
+    "ADR-019: Pure modular extractors reading through StorageBackend.read_bytes()",
+    "ADR-020: Safe synchronous extraction preserving original files and prior valid extractions on failed retry"
+  ],
+  "knownIssues": [
+    "No OCR, embeddings, vector DB, RAG, or AI modules yet (by design).",
+    "2 minor Starlette deprecation warnings in pytest.",
+    "Git working tree contains uncommitted Stage 006 changes."
+  ],
+  "suggestedNextStage": "Stage 007: Text chunking & local keyword/FTS search across a subject's extracted document segments, preparing clean retrieval for the future Study Assistant."
+}

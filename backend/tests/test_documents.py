@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 import app.models  # noqa: F401
 from app.config import settings
-from app.database import Base, get_db
+from app.database import Base, ensure_fts_table, get_db
 from app.main import app
 from app.models.document import Document
 from app.services import document_service
@@ -49,6 +49,7 @@ def isolated_env(tmp_path: Path):
         cursor.close()
 
     Base.metadata.create_all(bind=engine)
+    ensure_fts_table(engine)
     TestingSessionLocal = sessionmaker(
         bind=engine,
         autocommit=False,

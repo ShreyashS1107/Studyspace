@@ -8,6 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 
 if TYPE_CHECKING:
+    from app.models.extraction import DocumentExtraction
     from app.models.subject import Subject
     from app.models.topic import Topic
     from app.models.unit import Unit
@@ -81,3 +82,9 @@ class Document(Base):
     subject: Mapped["Subject"] = relationship(back_populates="documents")
     unit: Mapped["Unit | None"] = relationship()
     topic: Mapped["Topic | None"] = relationship()
+    extraction: Mapped["DocumentExtraction | None"] = relationship(
+        back_populates="document",
+        uselist=False,
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )

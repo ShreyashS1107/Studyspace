@@ -1,0 +1,97 @@
+{
+  "stage": "011",
+  "title": "Visual Learning: Concept Explanations, Diagrams, Mind Maps & Flashcards",
+  "status": "verified",
+  "date": "2026-12-21",
+  "databaseModels": {
+    "file": "backend/app/models/learning.py",
+    "tables": [
+      "learning_resources (subject_id -> subjects.id ON DELETE CASCADE, optional unit_id/topic_id)",
+      "flashcard_progress (resource_id -> learning_resources.id ON DELETE CASCADE, unique (resource_id, card_id))"
+    ]
+  },
+  "apiEndpoints": [
+    "GET /api/subjects/{subject_id}/learning/status",
+    "POST /api/subjects/{subject_id}/learning/resources",
+    "GET /api/subjects/{subject_id}/learning/resources",
+    "GET /api/subjects/{subject_id}/learning/resources/{resource_id}",
+    "DELETE /api/subjects/{subject_id}/learning/resources/{resource_id}",
+    "GET /api/subjects/{subject_id}/learning/resources/{resource_id}/flashcards/progress",
+    "POST /api/subjects/{subject_id}/learning/resources/{resource_id}/flashcards/{card_id}/progress"
+  ],
+  "aiAndRenderingArchitecture": {
+    "provider": "Reused existing AIProvider / GeminiProvider (gemini-3.5-flash-lite)",
+    "retrieval": "Reused existing SQLite FTS5 search_subject_chunks",
+    "rendering": "Native React interactive SVG (DiagramViewer), collapsible tree (MindMapViewer), and flip deck (FlashcardViewer); zero new npm dependencies",
+    "grounding": "Strict source_indices filtering; uncovered resources marked supplementary; dangling graph edges dropped"
+  },
+  "filesCreated": [
+    "backend/app/models/learning.py",
+    "backend/app/services/visual_learning_service.py",
+    "backend/app/routers/visual_learning.py",
+    "backend/tests/test_visual_learning.py",
+    "frontend/src/api/visualLearning.ts",
+    "frontend/src/components/DiagramViewer.tsx",
+    "frontend/src/components/MindMapViewer.tsx",
+    "frontend/src/components/FlashcardViewer.tsx",
+    "frontend/src/pages/VisualLearningPage.tsx",
+    "reports/stage-011.json"
+  ],
+  "filesModified": [
+    "backend/app/models/__init__.py",
+    "backend/app/schemas.py",
+    "backend/app/main.py",
+    "frontend/src/App.tsx",
+    "frontend/src/components/AppLayout.tsx",
+    "frontend/src/pages/DashboardPage.tsx",
+    "frontend/src/index.css",
+    "docs/architecture.md",
+    "docs/flow.md",
+    "docs/decisions.md"
+  ],
+  "backendTests": {
+    "command": "backend/.venv/Scripts/python.exe -m pytest -v",
+    "passed": 36,
+    "failed": 0,
+    "warnings": 2,
+    "mode": "Deterministic MockLearningAIProvider for automated tests",
+    "warningNote": "Pre-existing StarletteDeprecationWarning in documents.py and search.py"
+  },
+  "frontendChecks": {
+    "build": "passed (tsc -b && vite build, 725ms)",
+    "lint": "passed (oxlint, 0 warnings, 0 errors)"
+  },
+  "liveProviderTest": {
+    "performed": true,
+    "model": "gemini-3.5-flash-lite",
+    "result": "passed",
+    "generatedFormats": [
+      "concept_explanation [material_grounded, sources=1]",
+      "flowchart [material_grounded, sources=1]",
+      "concept_diagram [material_grounded, sources=1]",
+      "mind_map [material_grounded, sources=1]",
+      "flashcards [material_grounded, sources=1]"
+    ]
+  },
+  "playwrightVerification": {
+    "tool": "Playwright MCP",
+    "verifiedFlows": [
+      "Visual Learning dashboard displaying all 5 live-generated resources",
+      "Flashcards viewer: flip card, verify answer hidden before flip, mark Understood, verify persisted in SQLite after refresh",
+      "Mind Map viewer opened and rendered cleanly",
+      "Flowchart viewer opened and rendered cleanly",
+      "Source references displayed (CPU Scheduling Notes, Paragraph 1)"
+    ],
+    "screenshots": [
+      "reports/screenshots/stage-011-vl-dashboard.png",
+      "reports/screenshots/stage-011-vl-flashcards.png",
+      "reports/screenshots/stage-011-vl-mindmap.png",
+      "reports/screenshots/stage-011-vl-flowchart.png"
+    ]
+  },
+  "knownLimitations": [
+    "DiagramViewer uses vertical layout for flowcharts and grid layout for concept diagrams rather than force-directed auto-layout.",
+    "No Git commit created during Stage 011 per project instructions."
+  ],
+  "unresolvedIssues": []
+}

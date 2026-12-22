@@ -1,0 +1,102 @@
+{
+  "stage": "009",
+  "title": "Academic Planner",
+  "status": "verified",
+  "date": "2026-12-21",
+  "databaseModel": {
+    "table": "academic_tasks",
+    "file": "backend/app/models/task.py",
+    "relationships": [
+      "subject_id -> subjects.id (ON DELETE CASCADE, indexed)"
+    ],
+    "fields": [
+      "id (UUID v4 String(36) PK)",
+      "subject_id (String(36) FK, required)",
+      "title (String(200), required)",
+      "description (Text, nullable)",
+      "task_type (Assignment | Test | Exam | Study Task | Project | Other)",
+      "due_date (Date, indexed)",
+      "due_time (String(5) HH:MM, nullable)",
+      "status (Pending | In Progress | Completed)",
+      "priority (Low | Medium | High)",
+      "created_at (DateTime tz-aware)",
+      "updated_at (DateTime tz-aware)",
+      "completed_at (DateTime tz-aware, nullable)"
+    ]
+  },
+  "apiEndpoints": [
+    "GET /api/planner/summary",
+    "GET /api/planner/tasks/upcoming",
+    "GET /api/planner/tasks/overdue",
+    "POST /api/planner/tasks",
+    "GET /api/planner/tasks",
+    "GET /api/planner/tasks/{task_id}",
+    "PATCH /api/planner/tasks/{task_id}",
+    "DELETE /api/planner/tasks/{task_id}",
+    "GET /api/subjects/{subject_id}/tasks",
+    "POST /api/subjects/{subject_id}/tasks"
+  ],
+  "filesCreated": [
+    "backend/app/models/task.py",
+    "backend/app/services/planner_service.py",
+    "backend/app/routers/planner.py",
+    "backend/tests/test_planner.py",
+    "frontend/src/api/planner.ts",
+    "frontend/src/components/PlannerSummaryCard.tsx",
+    "frontend/src/pages/AcademicPlannerPage.tsx",
+    "reports/stage-009.json"
+  ],
+  "filesModified": [
+    "backend/app/models/__init__.py",
+    "backend/app/schemas.py",
+    "backend/app/main.py",
+    "frontend/src/App.tsx",
+    "frontend/src/components/AppLayout.tsx",
+    "frontend/src/pages/DashboardPage.tsx",
+    "frontend/src/index.css",
+    "docs/architecture.md",
+    "docs/flow.md",
+    "docs/decisions.md"
+  ],
+  "backendTests": {
+    "command": "backend/.venv/Scripts/python.exe -m pytest -v",
+    "passed": 31,
+    "failed": 0,
+    "warnings": 2,
+    "warningNote": "Pre-existing StarletteDeprecationWarning for HTTP_422_UNPROCESSABLE_ENTITY in documents.py and search.py"
+  },
+  "frontendChecks": {
+    "build": "passed (tsc -b && vite build, 158ms)",
+    "lint": "passed (oxlint, 0 warnings, 0 errors)"
+  },
+  "playwrightVerification": {
+    "tool": "Playwright MCP",
+    "scenarios": [
+      "Empty Academic Planner state with notice to create a subject first",
+      "Create task via UI form (CPU Scheduling Assignment linked to Operating Systems)",
+      "Upcoming view displaying overdue, due-today, and approaching tasks sorted by due date",
+      "Deduplicated deadline reminder banner (1 overdue task, 2 due within 3 days)",
+      "Edit task (TCP/UDP Quiz priority -> High, status -> In Progress)",
+      "Filter by subject (Computer Networks) and status (In Progress), then Clear Filters",
+      "Calendar view displaying tasks on due dates, month navigation (Dec 2026 -> Jan 2027), and clicking Dec 23 to inspect task",
+      "Mark task completed and verify Completed (1) tab + updated summary counts",
+      "Dashboard PlannerSummaryCard displaying live counts and next upcoming deadline",
+      "Backend stopped error state displaying Error loading planner: Failed to fetch with Retry button",
+      "SQLite FK cascade cleanup verified (0 subjects, 0 academic_tasks remaining)"
+    ],
+    "screenshots": [
+      "reports/screenshots/stage-009-planner-upcoming.png",
+      "reports/screenshots/stage-009-planner-calendar.png",
+      "reports/screenshots/stage-009-planner-completed.png",
+      "reports/screenshots/stage-009-dashboard-summary.png",
+      "reports/screenshots/stage-009-planner-error.png"
+    ]
+  },
+  "knownLimitations": [
+    "Urgency classification uses UTC calendar date (no per-user timezone preference yet).",
+    "In-app reminders only; no email, push notifications, or background job scheduling.",
+    "No external calendar sync (Google Calendar, Outlook, Teams).",
+    "No Git commit created during Stage 009 per project instructions."
+  ],
+  "unresolvedIssues": []
+}

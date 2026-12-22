@@ -17,7 +17,7 @@ def validate_category(category: str) -> str:
     if cleaned not in DOCUMENT_CATEGORIES:
         allowed = ", ".join(DOCUMENT_CATEGORIES)
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail=f"Invalid category '{cleaned}'. Allowed categories: {allowed}.",
         )
     return cleaned
@@ -32,7 +32,7 @@ def validate_associations(
     """Enforce subject -> unit -> topic integrity rules."""
     if topic_id and not unit_id:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="A topic cannot be assigned without its parent unit.",
         )
 
@@ -178,8 +178,11 @@ def delete_document(
     storage: StorageBackend,
     document: Document,
 ) -> None:
-    """Delete metadata record first, then remove physical file safely."""
+    """Remove FTS entries, delete metadata record, then remove physical file."""
+    from app.services.document_chunking_service import delete_fts_for_document
+
     storage_key = document.storage_key
+    delete_fts_for_document(db, document.id)
     db.delete(document)
     db.commit()
     storage.delete(storage_key)

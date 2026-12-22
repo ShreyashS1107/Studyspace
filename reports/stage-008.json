@@ -1,0 +1,192 @@
+{
+  "stage": "008",
+  "title": "AI Provider Integration & Subject-Grounded Study Assistant",
+  "status": "verified",
+  "providerAndSdk": {
+    "provider": "gemini",
+    "sdk": "google-genai 3.12.0",
+    "defaultModel": "gemini-3.5-flash-lite",
+    "liveProviderTestPerformed": true,
+    "liveProviderTestResult": "passed — direct SDK smoke test returned 'STUDYSPACE_LIVE_OK', and Playwright /study-assistant test with gemini-3.5-flash-lite generated a grounded answer citing OS Notes (Page 2), separated Supplementary General Knowledge, and opened ExtractedContentPreview via the clickable citation chip with 0 console errors.",
+    "liveProviderTestReason": null
+  },
+  "environmentConfiguration": {
+    "envFile": "backend/.env (gitignored)",
+    "aiProvider": "gemini",
+    "geminiModel": "gemini-3.5-flash-lite",
+    "geminiApiKeyConfigured": true,
+    "modelChangeNote": "Default model was updated from gemini-2.5-flash to gemini-3.5-flash-lite after Gemini returned 404 NOT_FOUND for gemini-2.5-flash during the initial live test."
+  },
+  "environmentVariables": [
+    "AI_PROVIDER",
+    "GEMINI_API_KEY",
+    "GEMINI_MODEL",
+    "AI_TIMEOUT_SECONDS",
+    "ASSISTANT_MAX_CHUNKS",
+    "ASSISTANT_MAX_CONTEXT_CHARS"
+  ],
+  "databaseModels": {
+    "Conversation": "conversations (id UUID PK, subject_id FK -> subjects.id ON DELETE CASCADE, title, created_at, updated_at)",
+    "ConversationMessage": "conversation_messages (id UUID PK, conversation_id FK -> conversations.id ON DELETE CASCADE, role, content, citations_json, retrieval_meta_json, created_at)"
+  },
+  "apiEndpoints": [
+    {
+      "method": "GET",
+      "path": "/api/subjects/{subject_id}/assistant/status",
+      "status": "200, 404"
+    },
+    {
+      "method": "POST",
+      "path": "/api/subjects/{subject_id}/conversations",
+      "status": "201, 404, 422"
+    },
+    {
+      "method": "GET",
+      "path": "/api/subjects/{subject_id}/conversations",
+      "status": "200, 404"
+    },
+    {
+      "method": "GET",
+      "path": "/api/subjects/{subject_id}/conversations/{conversation_id}",
+      "status": "200, 404"
+    },
+    {
+      "method": "POST",
+      "path": "/api/subjects/{subject_id}/conversations/{conversation_id}/messages",
+      "status": "201, 404, 422, 429, 502, 503, 504"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/subjects/{subject_id}/conversations/{conversation_id}",
+      "status": "204, 404"
+    }
+  ],
+  "filesCreated": [
+    "backend/app/services/ai/__init__.py",
+    "backend/app/services/ai/base.py",
+    "backend/app/services/ai/gemini_provider.py",
+    "backend/app/services/ai/factory.py",
+    "backend/app/models/conversation.py",
+    "backend/app/services/study_assistant_service.py",
+    "backend/app/routers/assistant.py",
+    "backend/tests/test_assistant.py",
+    "frontend/src/api/assistant.ts",
+    "frontend/src/pages/StudyAssistantPage.tsx",
+    "reports/stage-008.json",
+    "reports/screenshots/stage-008-assistant-unconfigured.png",
+    "reports/screenshots/stage-008-assistant-error.png",
+    "reports/screenshots/stage-008-assistant-live.png"
+  ],
+  "filesModified": [
+    ".env.example",
+    "backend/requirements.txt",
+    "backend/app/config.py",
+    "backend/app/models/__init__.py",
+    "backend/app/schemas.py",
+    "backend/app/main.py",
+    "frontend/src/App.tsx",
+    "frontend/src/components/AppLayout.tsx",
+    "frontend/src/index.css",
+    "docs/decisions.md",
+    "docs/architecture.md",
+    "docs/flow.md"
+  ],
+  "backendTestResults": {
+    "pytest": {
+      "command": "backend\\.venv\\Scripts\\python.exe -m pytest -v",
+      "passed": 26,
+      "failed": 0,
+      "warnings": 2,
+      "note": "Automated pytest suite used deterministic MockAIProvider plus a missing-key GeminiProvider unit test."
+    },
+    "liveProviderSmokeTest": {
+      "executed": true,
+      "model": "gemini-3.5-flash-lite",
+      "status": "passed",
+      "response": "STUDYSPACE_LIVE_OK"
+    },
+    "cleanupOrphanCheck": {
+      "subjects": 0,
+      "units": 0,
+      "topics": 0,
+      "documents": 0,
+      "document_extractions": 0,
+      "document_text_segments": 0,
+      "document_chunks": 0,
+      "document_chunks_fts": 0,
+      "conversations": 0,
+      "conversation_messages": 0,
+      "filesOnDisk": 0
+    }
+  },
+  "frontendResults": {
+    "build": {
+      "command": "npm.cmd run build",
+      "status": "passed",
+      "duration": "710ms"
+    },
+    "lint": {
+      "command": "npm.cmd run lint",
+      "status": "passed",
+      "warnings": 0,
+      "errors": 0
+    }
+  },
+  "playwrightVerification": {
+    "executed": true,
+    "status": "passed",
+    "scenarios": [
+      {
+        "phase": "unconfigured",
+        "name": "Open /study-assistant -> displays Active Subject & honest 'gemini · Not configured' status",
+        "status": "passed"
+      },
+      {
+        "phase": "unconfigured",
+        "name": "Create conversation 'Scheduling Q&A' and refresh -> persists across reload",
+        "status": "passed"
+      },
+      {
+        "phase": "unconfigured",
+        "name": "Send question without API key -> shows safe AI_NOT_CONFIGURED error (no fake reply) and preserves input",
+        "status": "passed"
+      },
+      {
+        "phase": "live_provider",
+        "name": "Open /study-assistant with backend/.env configured -> displays 'gemini · gemini-3.5-flash-lite'",
+        "status": "passed"
+      },
+      {
+        "phase": "live_provider",
+        "name": "Ask Round Robin question against 2-page OS PDF -> returns grounded answer citing [Source 1] with Supplementary General Knowledge section",
+        "status": "passed"
+      },
+      {
+        "phase": "live_provider",
+        "name": "Click citation chip '[1] OS Notes (Page 2)' -> opens ExtractedContentPreview with 0 console errors",
+        "status": "passed"
+      },
+      {
+        "phase": "cleanup",
+        "name": "Delete test subject -> cascades to conversations, messages, docs, chunks, and FTS5 rows (all counts 0)",
+        "status": "passed"
+      }
+    ]
+  },
+  "screenshots": [
+    "reports/screenshots/stage-008-assistant-unconfigured.png",
+    "reports/screenshots/stage-008-assistant-error.png",
+    "reports/screenshots/stage-008-assistant-live.png"
+  ],
+  "significantDecisions": [
+    "ADR-023: AIProvider abstraction with google-genai GeminiProvider (server-side API key only)",
+    "ADR-024: Grounded FTS5 keyword retrieval reusing Stage 007 search_service with separate structured citations",
+    "ADR-025: Subject-scoped Conversation / ConversationMessage models with atomic turn persistence"
+  ],
+  "knownLimitations": [
+    "Retrieval is keyword-based (FTS5); semantic/vector search is intentionally excluded.",
+    "2 minor Starlette deprecation warnings in pytest (HTTP_422_UNPROCESSABLE_ENTITY and httpx/TestClient).",
+    "Git working tree contains uncommitted Stages 006-008 changes."
+  ],
+  "suggestedNextStage": "Create grouped Git commit covering Stages 006-008, then proceed to the next module (e.g., Academic Planner or Exam Mode)."
+}

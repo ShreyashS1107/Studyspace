@@ -1,0 +1,82 @@
+{
+  "stage": "014",
+  "title": "Product Completion, UX Refinement & Release Readiness",
+  "status": "verified",
+  "date": "2026-12-21",
+  "auditFindings": [
+    "No root README.md existed for local setup, troubleshooting, or limitations.",
+    "CSS classes .btn-primary, .btn-secondary, and .btn-danger used across Stages 009-012 were missing from index.css, leaving buttons unstyled.",
+    "StudyAssistantPage, VisualLearningPage, and AssignmentResearchPage did not read ?subjectId= from the URL, and SubjectDetailPage lacked quick-launch links into modules.",
+    "DashboardPage did not surface existing subjects or first-time onboarding guidance.",
+    "Unused Stage 001 starter files remained (PlaceholderPage.tsx, App.css, assets/hero.png, assets/react.svg, assets/vite.svg)."
+  ],
+  "improvementsImplemented": [
+    "Defined consistent .btn-primary, .btn-secondary, .btn-danger styles and global :focus-visible keyboard focus outlines in frontend/src/index.css.",
+    "Added live Your Subjects panel, Manage Subjects CTA, and unobtrusive Getting Started checklist (shown only when subjects.length === 0) on DashboardPage.tsx.",
+    "Added Open Subject in Modules quick-launch bar on SubjectDetailPage.tsx with ?subjectId= links and improved cascade-delete warning text.",
+    "Added URL ?subjectId= hydration to StudyAssistantPage.tsx, VisualLearningPage.tsx, and AssignmentResearchPage.tsx (matching ExamModePage.tsx).",
+    "Updated AppLayout.tsx status pill to 'Local Ready' and removed 5 unused starter files.",
+    "Created comprehensive root README.md documenting setup, architecture, tests, troubleshooting, and local single-user limitations."
+  ],
+  "filesCreated": [
+    "README.md",
+    "reports/stage-014.json"
+  ],
+  "filesModified": [
+    "frontend/src/index.css",
+    "frontend/src/pages/DashboardPage.tsx",
+    "frontend/src/pages/SubjectDetailPage.tsx",
+    "frontend/src/pages/StudyAssistantPage.tsx",
+    "frontend/src/pages/VisualLearningPage.tsx",
+    "frontend/src/pages/AssignmentResearchPage.tsx",
+    "frontend/src/components/AppLayout.tsx",
+    "docs/architecture.md",
+    "docs/flow.md",
+    "docs/decisions.md"
+  ],
+  "filesRemoved": [
+    "frontend/src/pages/PlaceholderPage.tsx",
+    "frontend/src/App.css",
+    "frontend/src/assets/hero.png",
+    "frontend/src/assets/react.svg",
+    "frontend/src/assets/vite.svg"
+  ],
+  "backendTests": {
+    "command": "backend/.venv/Scripts/python.exe -m pytest -v",
+    "passed": 38,
+    "failed": 0,
+    "warnings": 0
+  },
+  "frontendChecks": {
+    "build": "passed (tsc -b && vite build, 950ms)",
+    "lint": "passed (oxlint, 0 warnings, 0 errors)"
+  },
+  "responsiveAndA11yVerification": {
+    "tool": "Playwright MCP",
+    "viewportsTested": [
+      "Desktop 1280x800",
+      "Tablet 768x1024",
+      "Mobile 390x844"
+    ],
+    "visualChecks": [
+      "Verified .btn-primary, .btn-secondary, and .btn-danger render cohesively across Dashboard, Subject Workspace, and Academic Planner.",
+      "Verified mobile 390x844 stacks cleanly with zero horizontal overflow and responsive hamburger Menu header.",
+      "Verified Open Subject in Modules quick-launch links carry ?subjectId=<uuid>."
+    ],
+    "screenshots": [
+      "reports/screenshots/stage-014-dashboard-empty.png",
+      "reports/screenshots/stage-014-dashboard-desktop.png",
+      "reports/screenshots/stage-014-subject-workspace.png",
+      "reports/screenshots/stage-014-planner-styled.png",
+      "reports/screenshots/stage-014-dashboard-tablet.png",
+      "reports/screenshots/stage-014-dashboard-mobile.png"
+    ]
+  },
+  "knownLimitations": [
+    "Local single-user application without authentication or multi-tenant authorization (not intended for public multi-user deployment).",
+    "Minor cosmetic pluralization label 'Syllabus (1 units)' in SyllabusSection.tsx.",
+    "No OCR for image-only scanned PDFs; FTS5 keyword retrieval only (no embeddings).",
+    "No Git commit created during Stage 014 per project instructions."
+  ],
+  "unresolvedIssues": []
+}

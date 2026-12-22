@@ -7,7 +7,7 @@ from sqlalchemy import create_engine, event, select
 from sqlalchemy.orm import Session, sessionmaker
 
 import app.models  # noqa: F401
-from app.database import Base, get_db
+from app.database import Base, ensure_fts_table, get_db
 from app.main import app
 from app.models.topic import Topic
 from app.models.unit import Unit
@@ -32,6 +32,7 @@ def client(test_db_path: Path) -> Generator[TestClient, None, None]:
         cursor.close()
 
     Base.metadata.create_all(bind=engine)
+    ensure_fts_table(engine)
     TestingSessionLocal = sessionmaker(
         bind=engine,
         autocommit=False,

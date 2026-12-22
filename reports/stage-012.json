@@ -1,0 +1,105 @@
+{
+  "stage": "012",
+  "title": "Assignment & Research: Academic Research, Reports, Presentations & Assignment Review",
+  "status": "verified",
+  "date": "2026-12-21",
+  "databaseModels": {
+    "file": "backend/app/models/research.py",
+    "tables": [
+      "research_projects (subject_id -> subjects.id ON DELETE CASCADE)",
+      "assignment_requirements (project_id -> research_projects.id ON DELETE CASCADE)",
+      "research_sources (project_id -> research_projects.id ON DELETE CASCADE, optional document_id)",
+      "research_notes (project_id -> research_projects.id ON DELETE CASCADE, optional source_id)",
+      "generated_artifacts (project_id -> research_projects.id ON DELETE CASCADE)",
+      "assignment_reviews (project_id -> research_projects.id ON DELETE CASCADE, optional submitted_doc_id)"
+    ]
+  },
+  "apiEndpoints": [
+    "GET /api/subjects/{subject_id}/research/status",
+    "POST /api/subjects/{subject_id}/research/projects",
+    "GET /api/subjects/{subject_id}/research/projects",
+    "GET /api/subjects/{subject_id}/research/projects/{project_id}",
+    "PATCH /api/subjects/{subject_id}/research/projects/{project_id}",
+    "DELETE /api/subjects/{subject_id}/research/projects/{project_id}",
+    "POST /api/subjects/{subject_id}/research/projects/{project_id}/analyze",
+    "POST /api/subjects/{subject_id}/research/projects/{project_id}/requirements",
+    "PATCH /api/subjects/{subject_id}/research/projects/{project_id}/requirements/{req_id}",
+    "DELETE /api/subjects/{subject_id}/research/projects/{project_id}/requirements/{req_id}",
+    "POST /api/subjects/{subject_id}/research/projects/{project_id}/search",
+    "POST /api/subjects/{subject_id}/research/projects/{project_id}/sources",
+    "DELETE /api/subjects/{subject_id}/research/projects/{project_id}/sources/{source_id}",
+    "POST /api/subjects/{subject_id}/research/projects/{project_id}/notes",
+    "POST /api/subjects/{subject_id}/research/projects/{project_id}/artifacts/generate",
+    "PATCH /api/subjects/{subject_id}/research/projects/{project_id}/artifacts/{artifact_id}",
+    "DELETE /api/subjects/{subject_id}/research/projects/{project_id}/artifacts/{artifact_id}",
+    "GET /api/subjects/{subject_id}/research/projects/{project_id}/artifacts/{artifact_id}/export-pptx",
+    "POST /api/subjects/{subject_id}/research/projects/{project_id}/reviews"
+  ],
+  "researchAndExportArchitecture": {
+    "internalResearch": "Reused SQLite FTS5 search_subject_chunks (verification_status='verified')",
+    "externalSearchProvider": "Replaceable ExternalSearchProvider protocol; defaults to UnconfiguredExternalSearchProvider (honest unavailable notice, zero paid APIs, zero scraping, zero fabricated URLs)",
+    "pptxExport": "Implemented and tested using python-pptx 1.0.2 (valid OOXML/ZIP file, 38165 bytes in live test)",
+    "citationHandling": "Only saved [S#] source labels cited in reports/presentations; manual external URLs labeled discovered_not_reviewed",
+    "assignmentReview": "Measurable word_count in Python + qualitative AI requirement checklist with explicit disclaimer"
+  },
+  "filesCreated": [
+    "backend/app/models/research.py",
+    "backend/app/services/external_search.py",
+    "backend/app/services/research_service.py",
+    "backend/app/routers/research.py",
+    "backend/tests/test_research.py",
+    "frontend/src/api/research.ts",
+    "frontend/src/pages/AssignmentResearchPage.tsx",
+    "reports/stage-012.json"
+  ],
+  "filesModified": [
+    "backend/app/models/__init__.py",
+    "backend/app/schemas.py",
+    "backend/app/main.py",
+    "frontend/src/App.tsx",
+    "frontend/src/components/AppLayout.tsx",
+    "frontend/src/pages/DashboardPage.tsx",
+    "docs/architecture.md",
+    "docs/flow.md",
+    "docs/decisions.md"
+  ],
+  "backendTests": {
+    "command": "backend/.venv/Scripts/python.exe -m pytest -v",
+    "passed": 37,
+    "failed": 0,
+    "warnings": 2,
+    "mode": "Deterministic MockResearchAIProvider for automated tests",
+    "warningNote": "Pre-existing StarletteDeprecationWarning in documents.py and search.py"
+  },
+  "frontendChecks": {
+    "build": "passed (tsc -b && vite build, 474ms)",
+    "lint": "passed (oxlint, 0 warnings, 0 errors)"
+  },
+  "liveProviderTest": {
+    "performed": true,
+    "model": "gemini-3.5-flash-lite",
+    "result": "passed",
+    "verifiedFlows": [
+      "Instruction analysis extracted 3 structured requirements (ANALYZED=OK)",
+      "Internal FTS5 research added 1 verified source; external search honestly reported unconfigured",
+      "Report generation (APA) succeeded",
+      "Presentation generation + live PPTX export succeeded (38165 bytes)",
+      "Assignment review succeeded with measured word_count=19"
+    ]
+  },
+  "playwrightVerification": {
+    "tool": "Playwright MCP",
+    "screenshots": [
+      "reports/screenshots/stage-012-ar-dashboard.png",
+      "reports/screenshots/stage-012-ar-workspace.png",
+      "reports/screenshots/stage-012-ar-review.png",
+      "reports/screenshots/stage-012-dashboard-all-modules.png"
+    ]
+  },
+  "knownLimitations": [
+    "External web search is unconfigured by default (no paid APIs or brittle scraping); users can add external URLs manually.",
+    "Artifact editor currently displays JSON content preview rather than a full rich-text editor; section-level editing is supported via PATCH API.",
+    "No Git commit created during Stage 012 per project instructions."
+  ],
+  "unresolvedIssues": []
+}

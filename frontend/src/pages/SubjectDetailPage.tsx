@@ -7,6 +7,7 @@ import {
   updateSubject,
 } from "../api/subjects";
 import { DocumentLibrarySection } from "../components/DocumentLibrarySection";
+import { SubjectSearchSection } from "../components/SubjectSearchSection";
 import { SyllabusSection } from "../components/SyllabusSection";
 
 export function SubjectDetailPage() {
@@ -86,7 +87,7 @@ export function SubjectDetailPage() {
   const handleDelete = async () => {
     if (!subject) return;
     const confirmed = window.confirm(
-      `Delete "${subject.name}"? This cannot be undone.`,
+      `Delete "${subject.name}"? This will also permanently delete its syllabus, uploaded documents, conversations, learning resources, exam sessions, research projects, and planner tasks.`,
     );
     if (!confirmed) return;
 
@@ -240,6 +241,47 @@ export function SubjectDetailPage() {
 
       {!loading && !error && subject && (
         <>
+          <section className="panel" aria-label="Subject modules">
+            <h2 className="section-title">Open Subject in Modules</h2>
+            <p className="body-text">
+              All modules below reuse <strong>{subject.name}</strong>&apos;s
+              shared syllabus and uploaded document library.
+            </p>
+            <div className="subject-quick-links">
+              <span className="subject-quick-label">Launch:</span>
+              <Link
+                to={`/study-assistant?subjectId=${encodeURIComponent(subject.id)}`}
+                className="btn-secondary"
+              >
+                Study Assistant
+              </Link>
+              <Link
+                to={`/visual-learning?subjectId=${encodeURIComponent(subject.id)}`}
+                className="btn-secondary"
+              >
+                Visual Learning
+              </Link>
+              <Link
+                to={`/exam-mode?subjectId=${encodeURIComponent(subject.id)}`}
+                className="btn-secondary"
+              >
+                Exam Mode
+              </Link>
+              <Link
+                to={`/assignment-research?subjectId=${encodeURIComponent(subject.id)}`}
+                className="btn-secondary"
+              >
+                Assignment &amp; Research
+              </Link>
+              <Link
+                to={`/academic-planner?subjectId=${encodeURIComponent(subject.id)}`}
+                className="btn-secondary"
+              >
+                Academic Planner
+              </Link>
+            </div>
+          </section>
+          <SubjectSearchSection subjectId={subject.id} />
           <SyllabusSection subjectId={subject.id} />
           <DocumentLibrarySection subjectId={subject.id} />
         </>

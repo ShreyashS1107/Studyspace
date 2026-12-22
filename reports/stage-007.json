@@ -1,0 +1,124 @@
+{
+  "stage": "007",
+  "title": "Text Chunking & Local Subject Search",
+  "status": "verified",
+  "sqliteAndFts5": {
+    "sqliteVersion": "3.50.4",
+    "fts5Available": true,
+    "tokenizer": "unicode61",
+    "rankingFunction": "bm25()",
+    "snippetFunction": "snippet()"
+  },
+  "technologyVersions": {
+    "python": "3.14.7",
+    "fastapi": "0.168.3",
+    "sqlalchemy": "2.1.10",
+    "pypdf": "7.4.2",
+    "pythonDocx": "1.2.0",
+    "pythonPptx": "1.0.2",
+    "pytest": "9.2.0",
+    "react": "^19.3.1",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5"
+  },
+  "chunkingConfiguration": {
+    "chunkSizeChars": 800,
+    "chunkOverlapChars": 120,
+    "envVars": ["CHUNK_SIZE_CHARS", "CHUNK_OVERLAP_CHARS"],
+    "splitOrder": ["paragraph", "newline", "sentence", "whitespace", "hard_cut"]
+  },
+  "databaseModels": {
+    "DocumentChunk": "document_chunks (FKs -> subjects, documents, document_extractions, document_text_segments ON DELETE CASCADE)",
+    "SearchIndex": "document_chunks_fts (FTS5 virtual table: chunk_id UNINDEXED, subject_id UNINDEXED, document_id UNINDEXED, text)"
+  },
+  "apiEndpoints": [
+    { "method": "POST", "path": "/api/subjects/{subject_id}/documents/{document_id}/chunks/generate", "status": "200, 404, 422" },
+    { "method": "GET", "path": "/api/subjects/{subject_id}/documents/{document_id}/chunks", "status": "200, 404" },
+    { "method": "GET", "path": "/api/subjects/{subject_id}/search/status", "status": "200, 404" },
+    { "method": "GET", "path": "/api/subjects/{subject_id}/search", "status": "200, 404, 422" }
+  ],
+  "filesCreated": [
+    "backend/app/models/chunk.py",
+    "backend/app/services/document_chunking_service.py",
+    "backend/app/services/search_service.py",
+    "backend/app/routers/search.py",
+    "backend/tests/test_search.py",
+    "frontend/src/api/search.ts",
+    "frontend/src/components/SubjectSearchSection.tsx",
+    "reports/stage-007.json",
+    "reports/screenshots/stage-007-search-results.png",
+    "reports/screenshots/stage-007-search-preview.png"
+  ],
+  "filesModified": [
+    "backend/app/config.py",
+    "backend/app/database.py",
+    "backend/app/models/__init__.py",
+    "backend/app/schemas.py",
+    "backend/app/services/document_extraction_service.py",
+    "backend/app/services/document_service.py",
+    "backend/app/services/subject_service.py",
+    "backend/app/main.py",
+    "backend/tests/test_subjects.py",
+    "backend/tests/test_syllabus.py",
+    "backend/tests/test_documents.py",
+    "backend/tests/test_extraction.py",
+    "frontend/src/components/DocumentLibrarySection.tsx",
+    "frontend/src/pages/SubjectDetailPage.tsx",
+    "frontend/src/index.css",
+    "docs/decisions.md",
+    "docs/architecture.md",
+    "docs/flow.md"
+  ],
+  "backendTestResults": {
+    "pytest": {
+      "command": "backend\\.venv\\Scripts\\python.exe -m pytest -v",
+      "passed": 19,
+      "failed": 0,
+      "warnings": 3
+    },
+    "cleanupOrphanCheck": {
+      "subjects": 0,
+      "units": 0,
+      "topics": 0,
+      "documents": 0,
+      "document_extractions": 0,
+      "document_text_segments": 0,
+      "document_chunks": 0,
+      "document_chunks_fts": 0,
+      "filesOnDisk": 0
+    }
+  },
+  "frontendResults": {
+    "build": { "command": "npm.cmd run build", "status": "passed", "duration": "461ms" },
+    "lint": { "command": "npm.cmd run lint", "status": "passed", "warnings": 0, "errors": 0 }
+  },
+  "playwrightVerification": {
+    "executed": true,
+    "status": "passed",
+    "consoleErrors": 0,
+    "consoleWarnings": 0,
+    "scenarios": [
+      { "name": "Search status displays 2/2 docs indexed · 3 chunk(s)", "status": "passed" },
+      { "name": "Keyword search 'CPU scheduling' returns OS results with Page 2 & Paragraph 1 locators and excludes DBMS subject", "status": "passed" },
+      { "name": "Category filter ('Notes') narrows results to 1 matching chunk", "status": "passed" },
+      { "name": "Open Preview from search result opens ExtractedContentPreview with Page 1 & Page 2", "status": "passed" },
+      { "name": "Non-matching query ('quantumcomputingxyz') shows no-results message", "status": "passed" },
+      { "name": "Deleting both test subjects clears all SQLite tables, FTS5 rows, and uploaded files", "status": "passed" }
+    ]
+  },
+  "screenshots": [
+    "reports/screenshots/stage-007-search-results.png",
+    "reports/screenshots/stage-007-search-preview.png"
+  ],
+  "indexMaintenanceStrategy": "Standalone document_chunks_fts virtual table synchronized inside the same SQLAlchemy transaction on chunk generation/re-chunking, extraction replacement, document deletion, and subject deletion.",
+  "knownLimitations": [
+    "Keyword/phrase search only (no semantic/vector search, embeddings, or RAG).",
+    "On short single-match documents, SQLite FTS5 bm25() can return very small negative numbers that round to 0.0000 in 4-decimal display.",
+    "Synchronous chunking runs after extraction; no background job queue."
+  ],
+  "knownIssues": [
+    "3 minor Starlette deprecation warnings during pytest.",
+    "Git working tree contains uncommitted Stages 006-007 changes."
+  ],
+  "suggestedNextStage": "Create grouped Git commit covering Stages 006-007, then proceed to Stage 008 (AI Provider Integration & Subject-Grounded Study Assistant Q&A using existing chunks and locators)."
+}

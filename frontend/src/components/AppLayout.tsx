@@ -47,7 +47,7 @@ export function AppLayout() {
       >
         <div className="sidebar-header">
           <div className="brand-title">{APP_NAME}</div>
-          <div className="brand-subtitle">Stage 001 · Foundation</div>
+          <div className="brand-subtitle">AI Academic Platform</div>
         </div>
 
         <nav className="nav-list">
@@ -62,22 +62,19 @@ export function AppLayout() {
               }
             >
               <span>{item.label}</span>
-              {item.id !== "dashboard" && item.id !== "subjects" && (
-                <span className="nav-badge">Soon</span>
-              )}
             </NavLink>
           ))}
         </nav>
 
         <div className="sidebar-footer">
-          Placeholder shell only. No backend or AI features are connected yet.
+          All core StudySpace modules are connected to the FastAPI backend.
         </div>
       </aside>
 
       <div className="content-area">
         <header className="topbar">
           <h1 className="topbar-title">{currentNav.label}</h1>
-          <span className="status-pill">Stage 001 Shell</span>
+          <span className="status-pill">Local Ready</span>
         </header>
 
         <main className="main-content">

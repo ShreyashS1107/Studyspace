@@ -1,0 +1,82 @@
+{
+  "stage": "013",
+  "title": "Full Platform Integration, End-to-End Testing & Reliability Audit",
+  "status": "verified",
+  "date": "2026-12-21",
+  "integrationAreasAudited": [
+    "Shared subject knowledge base reuse across Study Assistant, Visual Learning, Exam Mode, and Assignment & Research",
+    "External scholarly discovery (OpenAlex live integration behind ExternalSearchProvider)",
+    "Document-oriented artifact editing and real DOCX + PPTX exports with round-trip validation",
+    "Cross-module FK cascade deletion across all 13 core SQLite tables",
+    "Security & data integrity audit (gitignored .env, zero frontend key leaks, HTTP 422 deprecation fixes, Exam Mode answer-key protection)"
+  ],
+  "externalResearchFindings": {
+    "provider": "OpenAlexExternalSearchProvider (https://api.openalex.org/works)",
+    "cost": "Free, no API key required",
+    "liveTest": "passed (5 real scholarly papers returned, EXT_CFG=True)",
+    "verificationLabel": "discovered_not_reviewed (never auto-verified)",
+    "errorHandling": "ExternalSearchError handles timeouts, HTTP 429 rate limits, and network failures gracefully without breaking internal FTS5 search"
+  },
+  "artifactImprovements": {
+    "editor": "frontend/src/components/ArtifactEditor.tsx (readable, editable report sections and presentation slides with version-bumped PATCH persistence)",
+    "exports": [
+      "DOCX export via python-docx 1.2.0 (round-trip validated in pytest; 36,418 bytes live)",
+      "PPTX export via python-pptx 1.0.2 (round-trip validated in pytest; 38,569 bytes live)"
+    ]
+  },
+  "filesCreated": [
+    "frontend/src/components/ArtifactEditor.tsx",
+    "backend/tests/test_platform_integration.py",
+    "reports/stage-013.json"
+  ],
+  "filesModified": [
+    "backend/app/services/external_search.py",
+    "backend/app/services/research_service.py",
+    "backend/app/routers/research.py",
+    "backend/app/services/document_service.py",
+    "backend/tests/test_research.py",
+    "frontend/src/api/research.ts",
+    "frontend/src/pages/AssignmentResearchPage.tsx",
+    "docs/architecture.md",
+    "docs/flow.md",
+    "docs/decisions.md"
+  ],
+  "securityAudit": {
+    "envGitignored": true,
+    "frontendApiKeyLeaks": 0,
+    "notes": "Single benign UI hint mentioning GEMINI_API_KEY env var name in StudyAssistantPage.tsx. StudySpace remains local single-user (no authentication in this stage)."
+  },
+  "backendTests": {
+    "command": "backend/.venv/Scripts/python.exe -m pytest -v",
+    "passed": 38,
+    "failed": 0,
+    "warnings": 0,
+    "note": "Fixed both pre-existing StarletteDeprecationWarning occurrences in document_service.py."
+  },
+  "frontendChecks": {
+    "build": "passed (tsc -b && vite build, 730ms)",
+    "lint": "passed (oxlint, 0 warnings, 0 errors)"
+  },
+  "liveIntegrationVerification": {
+    "internalSourcesAdded": 1,
+    "externalOpenAlexSourcesAdded": 5,
+    "docxExportBytes": 36418,
+    "pptxExportBytes": 38569,
+    "cascadeDeleteVerified": true,
+    "remainingRowsAcrossAllTables": 0
+  },
+  "playwrightVerification": {
+    "tool": "Playwright MCP",
+    "screenshots": [
+      "reports/screenshots/stage-013-openalex-sources.png",
+      "reports/screenshots/stage-013-artifact-editor.png",
+      "reports/screenshots/stage-013-dashboard-integrated.png"
+    ]
+  },
+  "knownLimitations": [
+    "No user authentication (local single-user deployment only).",
+    "Discovered OpenAlex papers require manual human review before citing; abstract may be unavailable for some works.",
+    "No Git commit created during Stage 013 per project instructions."
+  ],
+  "unresolvedIssues": []
+}

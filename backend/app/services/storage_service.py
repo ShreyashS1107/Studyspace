@@ -14,6 +14,8 @@ class StorageBackend(Protocol):
 
     def save_bytes(self, storage_key: str, content: bytes) -> None: ...
 
+    def read_bytes(self, storage_key: str) -> bytes: ...
+
     def resolve_path(self, storage_key: str) -> Path: ...
 
     def exists(self, storage_key: str) -> bool: ...
@@ -45,10 +47,18 @@ class LocalStorageService:
         try:
             target.write_bytes(content)
         except OSError as exc:
-            # Clean up any partial file if writing failed.
             if target.exists():
                 target.unlink(missing_ok=True)
             raise StorageError("Failed to write uploaded file to storage.") from exc
+
+    def read_bytes(self, storage_key: str) -> bytes:
+        target = self._safe_path(storage_key)
+        if not target.is_file():
+            raise StorageError("Stored file could not be found.")
+        try:
+            return target.read_bytes()
+        except OSError as exc:
+            raise StorageError("Failed to read stored file.") from exc
 
     def resolve_path(self, storage_key: str) -> Path:
         return self._safe_path(storage_key)
@@ -63,7 +73,6 @@ class LocalStorageService:
         target = self._safe_path(storage_key)
         if target.exists():
             target.unlink(missing_ok=True)
-        # Remove empty document_id and subject_id directories.
         parent = target.parent
         while parent != self.base_dir:
             try:

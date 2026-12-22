@@ -277,7 +277,9 @@ export function SyllabusSection({ subjectId }: SyllabusSectionProps) {
   return (
     <section className="panel" aria-label="Syllabus">
       <div className="status-row">
-        <h2 className="section-title">Syllabus ({units.length} units)</h2>
+        <h2 className="section-title">
+          Syllabus ({units.length} {units.length === 1 ? "unit" : "units"})
+        </h2>
         {error && (
           <button type="button" className="retry-button" onClick={handleRetry}>
             Retry

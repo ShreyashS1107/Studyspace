@@ -1,0 +1,68 @@
+{
+  "stage": "015",
+  "title": "Desktop-First Personal Workflow Validation & Final Polish",
+  "status": "verified",
+  "date": "2026-12-21",
+  "scope": "Personal, local, single-user, desktop-first academic workspace (no phone testing, no auth, no multi-user).",
+  "desktopViewportsTested": [
+    "1440x900",
+    "1280x800"
+  ],
+  "polishChanges": [
+    "Fixed singular/plural label in SyllabusSection.tsx ('Syllabus (1 unit)' vs 'units').",
+    "Added ?subjectId= to Academic Planner quick-launch link in SubjectDetailPage.tsx.",
+    "Added ?subjectId= URL read + write synchronization in AcademicPlannerPage.tsx, StudyAssistantPage.tsx, VisualLearningPage.tsx, and AssignmentResearchPage.tsx (matching ExamModePage.tsx)."
+  ],
+  "filesModified": [
+    "frontend/src/components/SyllabusSection.tsx",
+    "frontend/src/pages/SubjectDetailPage.tsx",
+    "frontend/src/pages/AcademicPlannerPage.tsx",
+    "frontend/src/pages/StudyAssistantPage.tsx",
+    "frontend/src/pages/VisualLearningPage.tsx",
+    "frontend/src/pages/AssignmentResearchPage.tsx",
+    "docs/architecture.md",
+    "docs/flow.md",
+    "docs/decisions.md"
+  ],
+  "filesCreated": [
+    "reports/stage-015.json"
+  ],
+  "backendTests": {
+    "command": "backend/.venv/Scripts/python.exe -m pytest -v",
+    "passed": 38,
+    "failed": 0,
+    "warnings": 0
+  },
+  "frontendChecks": {
+    "build": "passed (tsc -b && vite build, 714ms)",
+    "lint": "passed (oxlint, 0 warnings, 0 errors)"
+  },
+  "playwrightDesktopVerification": {
+    "tool": "Playwright MCP",
+    "phoneViewportsTested": false,
+    "verifiedWorkflows": [
+      "Dashboard at 1440x900 showing live subjects (OS, CN) and Academic Planner summary",
+      "Subject Workspace at 1440x900 verifying 'Syllabus (1 unit)', linked uploaded notes, FTS5 indexed count (1/1), and all 5 quick-launch links with ?subjectId=",
+      "Study Assistant at 1440x900 preserving ?subjectId= and displaying grounded live Gemini conversation",
+      "Academic Planner at 1440x900 pre-filtered via ?subjectId= showing only OS Scheduling Assignment (excluding CN TCP Lab Quiz)",
+      "Visual Learning, Exam Mode, and Assignment & Research at 1280x800 with clean alignment and consistent styled buttons",
+      "Temporary test subjects cleaned up via FK cascade (0 rows remaining across all checked SQLite tables)"
+    ],
+    "screenshots": [
+      "reports/screenshots/stage-015-dashboard-1440x900.png",
+      "reports/screenshots/stage-015-workspace-1440x900.png",
+      "reports/screenshots/stage-015-assistant-1440x900.png",
+      "reports/screenshots/stage-015-planner-filtered-1440x900.png",
+      "reports/screenshots/stage-015-vl-1280x800.png",
+      "reports/screenshots/stage-015-exam-1280x800.png",
+      "reports/screenshots/stage-015-research-1280x800.png"
+    ]
+  },
+  "knownLimitations": [
+    "Local single-user application without authentication (by design for personal use).",
+    "No OCR for image-only scanned PDFs; FTS5 keyword search only (no vector embeddings).",
+    "OpenAlex external discoveries are labeled 'discovered_not_reviewed' until manually checked.",
+    "No Git commit created during Stage 015 per project instructions."
+  ],
+  "unresolvedIssues": []
+}

@@ -51,6 +51,9 @@ def update_subject(
 
 
 def delete_subject(db: Session, subject: Subject) -> None:
-    """Delete an existing subject record."""
+    """Remove FTS entries and delete an existing subject record."""
+    from app.services.document_chunking_service import delete_fts_for_subject
+
+    delete_fts_for_subject(db, subject.id)
     db.delete(subject)
     db.commit()

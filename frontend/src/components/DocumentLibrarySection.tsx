@@ -9,12 +9,23 @@ import {
   updateDocument,
   uploadDocument,
 } from "../api/documents";
+import { triggerExtraction } from "../api/extraction";
+import { generateDocumentChunks } from "../api/search";
 import {
   listTopics,
   listUnits,
   type Topic,
   type Unit,
 } from "../api/syllabus";
+import { ExtractedContentPreview } from "./ExtractedContentPreview";
+
+const EXTRACTION_LABELS: Record<SubjectDocument["extraction_status"], string> = {
+  pending: "Pending",
+  processing: "Processing",
+  completed: "Text extracted",
+  partial: "Partially extracted",
+  failed: "Extraction failed",
+};
 
 interface DocumentLibrarySectionProps {
   subjectId: string;
@@ -63,6 +74,13 @@ export function DocumentLibrarySection({
   const [editTopicId, setEditTopicId] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  // Extraction & indexing state
+  const [extractingId, setExtractingId] = useState<string | null>(null);
+  const [chunkingId, setChunkingId] = useState<string | null>(null);
+  const [chunkNotice, setChunkNotice] = useState<string | null>(null);
+  const [previewDocId, setPreviewDocId] = useState<string | null>(null);
+  const [previewRefreshKey, setPreviewRefreshKey] = useState(0);
 
   // Load units + topics for associations & labels
   useEffect(() => {
@@ -229,11 +247,49 @@ export function DocumentLibrarySection({
     setActionError(null);
     try {
       await deleteDocument(subjectId, doc.id);
+      if (previewDocId === doc.id) {
+        setPreviewDocId(null);
+      }
       setAttempt((n) => n + 1);
     } catch (err: unknown) {
       setActionError(
         err instanceof Error ? err.message : "Failed to delete document",
       );
+    }
+  };
+
+  const handleExtract = async (doc: SubjectDocument) => {
+    setExtractingId(doc.id);
+    setActionError(null);
+    try {
+      await triggerExtraction(subjectId, doc.id);
+      setAttempt((n) => n + 1);
+      setPreviewRefreshKey((k) => k + 1);
+    } catch (err: unknown) {
+      setActionError(
+        err instanceof Error ? err.message : "Failed to extract document text",
+      );
+    } finally {
+      setExtractingId(null);
+    }
+  };
+
+  const handleGenerateChunks = async (doc: SubjectDocument) => {
+    setChunkingId(doc.id);
+    setActionError(null);
+    setChunkNotice(null);
+    try {
+      const stats = await generateDocumentChunks(subjectId, doc.id);
+      setChunkNotice(
+        `Indexed "${doc.title}": ${stats.chunks_generated} chunk(s) from ${stats.total_segments} segment(s).`,
+      );
+      setAttempt((n) => n + 1);
+    } catch (err: unknown) {
+      setActionError(
+        err instanceof Error ? err.message : "Failed to generate chunks",
+      );
+    } finally {
+      setChunkingId(null);
     }
   };
 
@@ -420,6 +476,11 @@ export function DocumentLibrarySection({
           {actionError}
         </div>
       )}
+      {chunkNotice && (
+        <p className="status-detail status-detail--success" role="status">
+          {chunkNotice}
+        </p>
+      )}
 
       {loading && <p className="body-text">Loading documents...</p>}
 
@@ -546,6 +607,11 @@ export function DocumentLibrarySection({
                         <div className="doc-title-row">
                           <strong className="doc-title">{doc.title}</strong>
                           <span className="placeholder-tag">{doc.category}</span>
+                          <span
+                            className={`extract-badge extract-badge--${doc.extraction_status}`}
+                          >
+                            {EXTRACTION_LABELS[doc.extraction_status]}
+                          </span>
                         </div>
                         <p className="doc-meta">
                           {doc.original_filename} ·{" "}
@@ -565,6 +631,42 @@ export function DocumentLibrarySection({
                       </div>
 
                       <div className="status-actions doc-actions">
+                        <button
+                          type="button"
+                          className="retry-button"
+                          onClick={() =>
+                            setPreviewDocId((prev) =>
+                              prev === doc.id ? null : doc.id,
+                            )
+                          }
+                        >
+                          {previewDocId === doc.id ? "Hide Text" : "View Text"}
+                        </button>
+                        <button
+                          type="button"
+                          className="retry-button"
+                          disabled={extractingId === doc.id}
+                          onClick={() => void handleExtract(doc)}
+                        >
+                          {extractingId === doc.id
+                            ? "Extracting..."
+                            : doc.extraction_status === "failed"
+                              ? "Retry Extraction"
+                              : "Extract Text"}
+                        </button>
+                        {(doc.extraction_status === "completed" ||
+                          doc.extraction_status === "partial") && (
+                          <button
+                            type="button"
+                            className="retry-button"
+                            disabled={chunkingId === doc.id}
+                            onClick={() => void handleGenerateChunks(doc)}
+                          >
+                            {chunkingId === doc.id
+                              ? "Indexing..."
+                              : "Re-index Chunks"}
+                          </button>
+                        )}
                         {doc.file_extension === ".pdf" && (
                           <a
                             className="retry-button"
@@ -602,6 +704,17 @@ export function DocumentLibrarySection({
                         </button>
                       </div>
                     </div>
+                    {previewDocId === doc.id && (
+                      <ExtractedContentPreview
+                        subjectId={subjectId}
+                        documentId={doc.id}
+                        documentTitle={doc.title}
+                        refreshKey={previewRefreshKey}
+                        extracting={extractingId === doc.id}
+                        onRetry={() => void handleExtract(doc)}
+                        onClose={() => setPreviewDocId(null)}
+                      />
+                    )}
                   </>
                 )}
               </li>

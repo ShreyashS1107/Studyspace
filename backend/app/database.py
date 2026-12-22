@@ -1,7 +1,7 @@
 from collections.abc import Generator
 from pathlib import Path
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
@@ -44,12 +44,33 @@ SessionLocal = sessionmaker(
 )
 
 
+def ensure_fts_table(target_engine: Engine) -> None:
+    """Create the SQLite FTS5 virtual table for chunk keyword search."""
+    if not str(target_engine.url).startswith("sqlite"):
+        return
+    with target_engine.begin() as conn:
+        conn.execute(
+            text(
+                """
+                CREATE VIRTUAL TABLE IF NOT EXISTS document_chunks_fts USING fts5(
+                    chunk_id UNINDEXED,
+                    subject_id UNINDEXED,
+                    document_id UNINDEXED,
+                    text,
+                    tokenize='unicode61'
+                )
+                """
+            )
+        )
+
+
 def create_db_and_tables() -> None:
     """Create database tables for all registered ORM models."""
     # Import models so they register with Base.metadata before create_all.
     import app.models  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
+    ensure_fts_table(engine)
 
 
 def get_db() -> Generator[Session, None, None]:

@@ -1,0 +1,98 @@
+{
+  "stage": "010",
+  "title": "Exam Mode: Question Generation, Mock Exams & Answer Evaluation",
+  "status": "verified",
+  "date": "2026-12-21",
+  "databaseModels": {
+    "file": "backend/app/models/exam.py",
+    "tables": [
+      "exam_sessions (subject_id -> subjects.id ON DELETE CASCADE)",
+      "exam_questions (session_id -> exam_sessions.id ON DELETE CASCADE)",
+      "exam_answers (question_id -> exam_questions.id ON DELETE CASCADE, unique)"
+    ]
+  },
+  "apiEndpoints": [
+    "GET /api/subjects/{subject_id}/exams/status",
+    "GET /api/subjects/{subject_id}/exams/performance",
+    "POST /api/subjects/{subject_id}/exams",
+    "GET /api/subjects/{subject_id}/exams",
+    "GET /api/subjects/{subject_id}/exams/{session_id}",
+    "GET /api/subjects/{subject_id}/exams/{session_id}/questions",
+    "POST /api/subjects/{subject_id}/exams/{session_id}/questions/{question_id}/answer",
+    "POST /api/subjects/{subject_id}/exams/{session_id}/questions/{question_id}/evaluate",
+    "POST /api/subjects/{subject_id}/exams/{session_id}/submit",
+    "GET /api/subjects/{subject_id}/exams/{session_id}/results",
+    "POST /api/subjects/{subject_id}/exams/{session_id}/abandon",
+    "DELETE /api/subjects/{subject_id}/exams/{session_id}"
+  ],
+  "aiAndEvaluationStrategy": {
+    "provider": "Reused existing AIProvider / GeminiProvider (gemini-3.5-flash-lite)",
+    "retrieval": "Reused existing SQLite FTS5 search_subject_chunks with subject/unit/topic scoping",
+    "grounding": "Strict source_indices verification; uncovered questions marked supplementary; no fabricated citations",
+    "mcqEvaluation": "Deterministic option-letter matching (no LLM call)",
+    "subjectiveEvaluation": "AI evaluation against stored expected_answer and marking_rubric; scores clamped to [0, marks]",
+    "answerKeyProtection": "Hidden server-side during active Mock Exams and unevaluated Practice questions; GET /results returns 409 while Mock Exam is In Progress",
+    "weakTopicRule": "attempts >= 2 AND accuracy_pct < 60.0 with explicit explanation and recommended documents"
+  },
+  "filesCreated": [
+    "backend/app/models/exam.py",
+    "backend/app/services/exam_service.py",
+    "backend/app/routers/exams.py",
+    "backend/tests/test_exams.py",
+    "frontend/src/api/exams.ts",
+    "frontend/src/pages/ExamModePage.tsx",
+    "reports/stage-010.json"
+  ],
+  "filesModified": [
+    "backend/app/models/__init__.py",
+    "backend/app/schemas.py",
+    "backend/app/main.py",
+    "frontend/src/App.tsx",
+    "frontend/src/components/AppLayout.tsx",
+    "frontend/src/pages/DashboardPage.tsx",
+    "frontend/src/index.css",
+    "docs/architecture.md",
+    "docs/flow.md",
+    "docs/decisions.md"
+  ],
+  "backendTests": {
+    "command": "backend/.venv/Scripts/python.exe -m pytest -v",
+    "passed": 34,
+    "failed": 0,
+    "warnings": 2,
+    "mode": "Deterministic MockExamAIProvider for automated tests",
+    "warningNote": "Pre-existing StarletteDeprecationWarning in documents.py and search.py"
+  },
+  "frontendChecks": {
+    "build": "passed (tsc -b && vite build, 648ms)",
+    "lint": "passed (oxlint, 0 warnings, 0 errors)"
+  },
+  "liveProviderTest": {
+    "performed": true,
+    "model": "gemini-3.5-flash-lite",
+    "result": "passed",
+    "verifiedFlows": [
+      "Topic-wise Practice question generation grounded in uploaded CPU Scheduling Notes",
+      "Short Answer rubric-based live evaluation (5/5 marks with feedback, expected answer, rubric, and Paragraph 1 source reference)",
+      "Timed Mock Exam generation with server-side hidden answer keys (KEY_HIDDEN=True)"
+    ]
+  },
+  "playwrightVerification": {
+    "tool": "Playwright MCP",
+    "bugsFoundAndFixed": [
+      "Mock Exam countdown timer initially showed 00:00 because SQLite naive UTC timestamps were parsed as local time; fixed by normalizing missing timezone suffix with 'Z' before Date.parse()."
+    ],
+    "screenshots": [
+      "reports/screenshots/stage-010-exam-dashboard.png",
+      "reports/screenshots/stage-010-exam-practice.png",
+      "reports/screenshots/stage-010-exam-results.png",
+      "reports/screenshots/stage-010-exam-mock.png"
+    ]
+  },
+  "knownLimitations": [
+    "Subjective answer marks are AI-assisted estimates based on the stored rubric, not official examiner scores.",
+    "Generated questions do not predict actual examination papers.",
+    "No Git commit created during Stage 010 per project instructions."
+  ],
+  "unresolvedIssues": []
+}

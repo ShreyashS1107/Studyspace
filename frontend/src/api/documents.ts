@@ -23,6 +23,7 @@ export interface SubjectDocument {
   file_size: number;
   category: DocumentCategory;
   description: string | null;
+  extraction_status: "pending" | "processing" | "completed" | "partial" | "failed";
   created_at: string;
   updated_at: string;
 }

@@ -4,3 +4,8 @@ pydantic-settings
 python-dotenv
 sqlalchemy
 python-multipart
+pypdf
+python-docx
+python-pptx
+google-genai
+playwright
