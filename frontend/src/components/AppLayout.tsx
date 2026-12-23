@@ -1,10 +1,39 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import { APP_NAME, NAV_ITEMS } from "../config/navigation";
 
+type Theme = "light" | "dark";
+
+function getInitialTheme(): Theme {
+  if (typeof window === "undefined") return "light";
+  const current = document.documentElement.dataset.theme;
+  if (current === "dark" || current === "light") return current;
+  try {
+    const saved = window.localStorage.getItem("studyspace-theme");
+    if (saved === "dark" || saved === "light") return saved;
+  } catch {
+    // Ignore storage access errors.
+  }
+  return "light";
+}
+
 export function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const location = useLocation();
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      window.localStorage.setItem("studyspace-theme", theme);
+    } catch {
+      // Ignore storage access errors.
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  };
 
   const currentNav =
     NAV_ITEMS.find((item) =>
@@ -74,7 +103,22 @@ export function AppLayout() {
       <div className="content-area">
         <header className="topbar">
           <h1 className="topbar-title">{currentNav.label}</h1>
-          <span className="status-pill">Local Ready</span>
+          <div className="topbar-actions">
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={toggleTheme}
+              aria-pressed={theme === "dark"}
+              aria-label={
+                theme === "dark"
+                  ? "Switch to light mode"
+                  : "Switch to dark mode"
+              }
+            >
+              {theme === "dark" ? "☀ Light Mode" : "☾ Dark Mode"}
+            </button>
+            <span className="status-pill">Local Ready</span>
+          </div>
         </header>
 
         <main className="main-content">

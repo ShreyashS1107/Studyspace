@@ -14,6 +14,8 @@
   --notice-bg: #fefce8;
   --notice-border: #fde68a;
   --notice-text: #854d0e;
+  --diagram-decision-bg: #fef3c7;
+  --diagram-end-bg: #dcfce7;
   --sidebar-width: 248px;
 }
 
@@ -1767,4 +1769,151 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
+}
+
+/* Light / Dark Theme Toggle */
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.28rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.theme-toggle:hover {
+  background-color: var(--accent-bg);
+  border-color: var(--accent);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b1120;
+  --surface: #111827;
+  --sidebar-bg: #030712;
+  --sidebar-text: #d1d5db;
+  --sidebar-muted: #9ca3af;
+  --sidebar-active-bg: #1e293b;
+  --sidebar-active-text: #f9fafb;
+  --text: #f3f4f6;
+  --text-muted: #9ca3af;
+  --border: #1f2937;
+  --accent: #3b82f6;
+  --accent-bg: #172554;
+  --notice-bg: #422006;
+  --notice-border: #854d0e;
+  --notice-text: #fef08a;
+  --diagram-decision-bg: #451a03;
+  --diagram-end-bg: #052e16;
+}
+
+:root[data-theme="dark"] .placeholder-tag,
+:root[data-theme="dark"] .conn-badge--loading,
+:root[data-theme="dark"] .priority-badge--low {
+  background-color: #1f2937;
+  color: #e5e7eb;
+  border-color: #374151;
+}
+
+:root[data-theme="dark"] .conn-badge--connected,
+:root[data-theme="dark"] .urgency-badge--completed,
+:root[data-theme="dark"] .planner-feedback,
+:root[data-theme="dark"] .exam-feedback-box,
+:root[data-theme="dark"] .exam-q-pill--evaluated {
+  background-color: #052e16;
+  border-color: #166534;
+  color: #bbf7d0;
+}
+
+:root[data-theme="dark"] .conn-badge--disconnected,
+:root[data-theme="dark"] .notice-box--error,
+:root[data-theme="dark"] .planner-stat-card--overdue,
+:root[data-theme="dark"] .planner-mini-stat--overdue,
+:root[data-theme="dark"] .planner-inline-error,
+:root[data-theme="dark"] .urgency-badge--overdue,
+:root[data-theme="dark"] .priority-badge--high {
+  background-color: #450a0a;
+  border-color: #991b1b;
+  color: #fecaca;
+}
+
+:root[data-theme="dark"] .urgency-badge--due_today,
+:root[data-theme="dark"] .urgency-badge--approaching {
+  background-color: #451a03;
+  color: #fde68a;
+}
+
+:root[data-theme="dark"] .priority-badge--medium {
+  background-color: #1e1b4b;
+  color: #c7d2fe;
+}
+
+:root[data-theme="dark"] .status-detail--error,
+:root[data-theme="dark"] .error-text,
+:root[data-theme="dark"] .reminder-overdue {
+  color: #fca5a5;
+}
+
+:root[data-theme="dark"] .reminder-approaching {
+  color: #fde68a;
+}
+
+:root[data-theme="dark"] .btn-secondary,
+:root[data-theme="dark"] .retry-button {
+  background-color: #1f2937;
+  color: #f3f4f6;
+  border-color: #374151;
+}
+
+:root[data-theme="dark"] .btn-secondary:hover:not(:disabled),
+:root[data-theme="dark"] .retry-button:hover:not(:disabled) {
+  background-color: #374151;
+  border-color: #4b5563;
+}
+
+:root[data-theme="dark"] .btn-danger,
+:root[data-theme="dark"] .danger-button {
+  background-color: #450a0a;
+  color: #fecaca;
+  border-color: #991b1b;
+}
+
+:root[data-theme="dark"] .btn-danger:hover:not(:disabled),
+:root[data-theme="dark"] .danger-button:hover:not(:disabled) {
+  background-color: #7f1d1d;
+  border-color: #dc2626;
+}
+
+:root[data-theme="dark"] .vl-mm-tree,
+:root[data-theme="dark"] .vl-mm-children {
+  border-left-color: #374151;
+}
+
+:root[data-theme="dark"] .form-input,
+:root[data-theme="dark"] .form-field input,
+:root[data-theme="dark"] .form-field select,
+:root[data-theme="dark"] .form-field textarea,
+:root[data-theme="dark"] .planner-filters select,
+:root[data-theme="dark"] .planner-filters input,
+:root[data-theme="dark"] .planner-status-select,
+:root[data-theme="dark"] .exam-header-controls select,
+:root[data-theme="dark"] .exam-textarea {
+  background-color: #0f172a;
+  color: #f3f4f6;
+  border-color: #374151;
 }

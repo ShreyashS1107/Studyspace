@@ -2,7 +2,7 @@
 
 StudySpace is a **subject-centric local AI academic platform**. You upload your course materials once under a subject—syllabus, notes, textbooks, and previous-year papers—and reuse that shared knowledge base across every module.
 
-> **Important:** The current version is designed for **local single-user academic use and demonstration**. It does **not** include user authentication, multi-tenant access control, email/push notifications, or external calendar sync.
+> **Important:** StudySpace is designed for **local, single-user use exclusively on desktop PC browsers** (no mobile or tablet layouts/testing). It does **not** include user authentication, multi-tenant access control, email/push notifications, or external calendar sync.
 
 ---
 
@@ -141,6 +141,7 @@ npm.cmd run lint
 
 ## Current Limitations
 
+- **Desktop PC browsers only:** Designed, developed, and tested exclusively for desktop PC browsers; no mobile or tablet layouts or responsive breakpoints are maintained.
 - **Local single-user only:** No authentication, user accounts, or multi-user authorization.
 - **No OCR:** Image-only scanned PDFs do not yield extracted text.
 - **Keyword retrieval (FTS5):** No vector embeddings or semantic search.
@@ -155,4 +156,4 @@ npm.cmd run lint
 - [Architecture](docs/architecture.md)
 - [Execution Flow](docs/flow.md)
 - [Architectural Decisions (ADRs)](docs/decisions.md)
-- Stage verification reports: `reports/stage-001.json` through `reports/stage-014.json`
+- Stage verification reports: `reports/stage-001.json` through `reports/stage-015.json`

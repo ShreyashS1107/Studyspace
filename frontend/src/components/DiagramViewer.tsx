@@ -194,15 +194,15 @@ export function DiagramViewer({ kind, content }: DiagramViewerProps) {
                       width="84"
                       height="20"
                       rx="4"
-                      fill="#ffffff"
-                      stroke="#cbd5e1"
+                      fill="var(--surface)"
+                      stroke="var(--border)"
                     />
                     <text
                       x={mx}
                       y={my + 3}
                       textAnchor="middle"
                       fontSize="11"
-                      fill="#334155"
+                      fill="var(--text-muted)"
                     >
                       {edge.label.slice(0, 16)}
                     </text>
@@ -217,17 +217,17 @@ export function DiagramViewer({ kind, content }: DiagramViewerProps) {
             if (!pos) return null;
             const isSelected = node.id === activeId;
             const fill = isSelected
-              ? "#eff6ff"
+              ? "var(--accent-bg)"
               : node.node_type === "decision"
-                ? "#fef3c7"
+                ? "var(--diagram-decision-bg)"
                 : node.node_type === "start" || node.node_type === "end"
-                  ? "#dcfce7"
-                  : "#ffffff";
+                  ? "var(--diagram-end-bg)"
+                  : "var(--surface)";
             const stroke = isSelected
-              ? "#2563eb"
+              ? "var(--accent)"
               : node.node_type === "decision"
                 ? "#d97706"
-                : "#94a3b8";
+                : "#64748b";
 
             return (
               <g
@@ -253,7 +253,7 @@ export function DiagramViewer({ kind, content }: DiagramViewerProps) {
                   textAnchor="middle"
                   fontSize="12"
                   fontWeight={isSelected ? "700" : "500"}
-                  fill="#0f172a"
+                  fill="var(--text)"
                 >
                   {node.label.length > 26 ? `${node.label.slice(0, 24)}…` : node.label}
                 </text>
