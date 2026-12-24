@@ -37,7 +37,6 @@ flowchart LR
 | `POST` | `/api/subjects/{subject_id}/conversations/{conversation_id}/messages` | Retrieve context, call AI provider, return answer + citations | `201`, `404`, `422`, `429`, `502`, `503`, `504` |
 | `DELETE` | `/api/subjects/{subject_id}/conversations/{conversation_id}` | Delete conversation and messages | `204`, `404` |
 
-
 ---
 
 ## Stage 009 — Academic Planner
